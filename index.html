@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chile Emplea IA prototype</title>
+<meta name="claude:search" content="Interactive prototype of an AI employment platform for Chile, built on two 2026 research reports about unemployment. A rotatable 3D map of Chile shows unemployment by region; below it sit labour-market charts, a working career agent that matches a job seeker to occupations, skill gaps and a paid apprenticeship pathway, an SME AI check, a jobs and GDP impact simulator, a roadmap, system architecture and safeguards. Deep blue hero with red and white accents, like a national policy dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#08122b);--ink:light-dark(#121826,#e6ebf5);--mute:light-dark(#596275,#9ba6bf);
+--pale:light-dark(#eef2f9,#0f1c3d);--line:light-dark(#d8dee9,#22305a);--card:light-dark(#ffffff,#0c1734);
+--blue:light-dark(#0039a6,#7aa2ff);--red:light-dark(#d52b1e,#ff6257);--ok:light-dark(#0b7a53,#4fd1a0);--on:light-dark(#ffffff,#08122b);
+--deep:#071a45;--deep2:#0b2766}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:500;line-height:1.08;margin:0 0 .4em}
+h1{font-size:clamp(32px,4.6vw,52px);font-weight:300;letter-spacing:-.01em}
+h2{font-size:clamp(28px,3.4vw,42px);font-weight:300}
+h3{font-size:20px}
+p{margin:0 0 1em;max-width:68ch}
+a{color:var(--blue)}
+small,.note{font-size:13px;color:var(--mute)}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--pale)}
+.lede{font-size:18px;color:var(--mute);max-width:62ch}
+button,select,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btn{min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:500;transition:background .2s,border-color .2s,transform .15s}
+.btn:hover{border-color:var(--blue)}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:var(--on)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:999px;background:var(--pale);border:1px solid var(--line)}
+.seg button{min-height:38px;padding:6px 14px;border:0;border-radius:999px;background:none;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--blue);color:var(--on)}
+label{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+select,input[type=number],input[type=text]{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(20px,3vw,40px)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--deep) 92%,transparent);backdrop-filter:blur(8px);color:#fff;border-bottom:1px solid #ffffff1f}
+nav .wrap{display:flex;align-items:center;gap:18px;padding:0 max(5vw,16px)}
+nav b{font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:8px}
+nav b i{width:18px;height:12px;display:inline-block;background:linear-gradient(#fff 50%,#d52b1e 50%);position:relative;border-radius:2px}
+nav b i::before{content:"";position:absolute;left:0;top:0;width:7px;height:6px;background:#0039a6;border-top-left-radius:2px}
+nav .scroll{display:flex;gap:2px;flex:1}
+nav .scroll a{flex:none;color:#d6e0ff;text-decoration:none;padding:16px 10px;font-size:15px;white-space:nowrap;border-bottom:2px solid transparent}
+nav .scroll a:hover,nav .scroll a.on{color:#fff;border-bottom-color:#ff6257}
+
+/* hero */
+.hero{background:radial-gradient(120% 90% at 80% 20%,#123a8f 0%,var(--deep2) 40%,var(--deep) 100%);color:#fff;padding-top:clamp(28px,4vw,52px);padding-bottom:clamp(28px,4vw,52px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);align-items:center}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero .lede{color:#c9d5f3}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#ffffff24;border-radius:14px;overflow:hidden;margin-top:24px}
+.kpi{background:#0a2257;padding:14px 16px}
+.kpi b{display:block;font-size:clamp(26px,3vw,36px);font-weight:300;line-height:1.1}
+.kpi span{font-size:14px;color:#c9d5f3}
+.kpi em{font-style:normal;font-size:13px;color:#ff8f86;display:block}
+.stage{position:relative;height:clamp(360px,48vw,560px);border-radius:18px;background:radial-gradient(80% 70% at 50% 40%,#16449f55,#0000);overflow:hidden;touch-action:pan-y}
+.stage canvas{display:block;width:100%;height:100%;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.tag{position:absolute;transform:translate(-50%,-100%);pointer-events:none;font-size:13px;font-weight:600;color:#fff;text-shadow:0 1px 3px #0009;white-space:nowrap;transition:opacity .2s}
+.tag.na{color:#9fb0d8;font-weight:400}
+.ctrl{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;pointer-events:none}
+.ctrl>*{pointer-events:auto}
+.ctrl .seg{background:#0a2257cc;border-color:#ffffff2a}
+.ctrl .seg button{color:#dbe4ff}
+.ctrl .seg button[aria-pressed=true]{background:#d52b1e;color:#fff}
+.rcard{position:absolute;left:12px;bottom:12px;max-width:min(330px,calc(100% - 24px));background:#06173fe6;border:1px solid #ffffff26;border-radius:14px;padding:12px 14px;font-size:14px;color:#dbe4ff;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s}
+.rcard h3{color:#fff;margin:0 0 2px;font-size:18px}
+.rcard .big{font-size:30px;font-weight:300;color:#fff;line-height:1.1}
+.rcard p{margin:6px 0 0;font-size:13px;color:#b9c6ea}
+.hint{position:absolute;right:14px;bottom:12px;font-size:13px;color:#9fb0d8}
+.legend3d{display:flex;align-items:center;gap:8px;font-size:13px;color:#c9d5f3;margin-top:10px;flex-wrap:wrap}
+.legend3d i{display:inline-block;width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,#8fb3ff,#f2f2f2 45%,#d52b1e)}
+
+/* charts */
+.chart{width:100%;height:300px;display:block;overflow:visible}
+.chart text{font:13px "Hanken Grotesk",system-ui,sans-serif;fill:var(--mute)}
+.chart .lbl{font-weight:600}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,24px)}
+.alt .panel{border-color:transparent}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(90px,30%) minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:15px}
+.bar .t{height:14px;border-radius:7px;background:var(--pale);position:relative;overflow:hidden}
+.alt .bar .t{background:var(--bg)}
+.bar .f{position:absolute;inset:0 auto 0 0;border-radius:7px;background:var(--blue);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.bar .f.r{background:var(--red)}
+.bar b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.div{display:grid;grid-template-columns:minmax(110px,34%) minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:15px}
+.div .t{position:relative;height:14px}
+.div .t::before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:var(--line)}
+.div .f{position:absolute;top:0;bottom:0;border-radius:4px}
+/* floor scale */
+.floor{position:relative;height:150px;margin:18px 12px 6px}
+.floor .axis{position:absolute;left:0;right:0;top:66px;height:2px;background:var(--line)}
+.floor .band8{position:absolute;top:56px;height:22px;background:color-mix(in srgb,var(--blue) 22%,transparent);border:1px dashed var(--blue);border-radius:6px}
+.floor .dot{position:absolute;top:61px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--mute)}
+.floor .dot.now{background:var(--red);box-shadow:0 0 0 6px color-mix(in srgb,var(--red) 25%,transparent)}
+.floor .mk{position:absolute;transform:translateX(-50%);text-align:center;font-size:13px;line-height:1.25;color:var(--mute);width:110px}
+.floor .mk.up{bottom:96px}.floor .mk.dn{top:86px}
+.floor .mk b{display:block;font-size:18px;font-weight:600;color:var(--ink)}
+.floor .mk.now b{color:var(--red)}
+.floor .tk{position:absolute;top:122px;transform:translateX(-50%);font-size:13px;color:var(--mute)}
+/* cause matrix */
+.mx{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:6px;font-size:14px}
+.mx .h{color:var(--mute);font-size:13px;text-align:center;align-self:end;padding:4px}
+.mx .v{writing-mode:vertical-rl;transform:rotate(180deg);color:var(--mute);font-size:13px;text-align:center}
+.mx .c{background:var(--pale);border-radius:10px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;min-height:84px}
+.alt .mx .c{background:var(--bg)}
+.mx .c.hot{background:color-mix(in srgb,var(--blue) 16%,var(--card))}
+.chip{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;line-height:1.35}
+.rank{display:grid;gap:8px}
+.rank div{display:grid;grid-template-columns:minmax(0,1fr) 90px 120px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.dots{display:flex;gap:4px}.dots i{width:16px;height:8px;border-radius:4px;background:var(--line)}.dots i.on{background:var(--red)}
+.ev i.on{background:var(--blue)}
+@media(max-width:600px){.rank div{grid-template-columns:minmax(0,1fr) 70px}.rank div span:last-child{grid-column:1/-1;font-size:13px;color:var(--mute)}}
+
+/* app */
+.app{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 30px 60px -30px #0b276655;overflow:hidden}
+.appbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;background:var(--deep);color:#fff}
+.appbar b{font-weight:600}.appbar small{color:#b9c6ea}
+.steps{display:flex;gap:4px;padding:8px;border-bottom:1px solid var(--line);overflow-x:auto;background:var(--pale)}
+.steps button{flex:1 1 0;justify-content:center;min-height:44px;border:0;background:none;border-radius:12px;padding:8px 14px;color:var(--mute);font-weight:500;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.steps button span{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid currentColor;font-size:13px}
+.steps button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.steps button[aria-selected=true] span{background:var(--red);border-color:var(--red);color:#fff}
+.view{display:none;padding:clamp(16px,2.6vw,28px);animation:in .45s cubic-bezier(.2,.8,.2,1)}
+.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px}
+.skills{display:flex;flex-wrap:wrap;gap:8px}
+.skills button{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;transition:all .2s}
+.skills button[aria-pressed=true]{background:color-mix(in srgb,var(--blue) 14%,var(--card));border-color:var(--blue);color:var(--blue);font-weight:600}
+.skills button[aria-pressed=true]::before{content:"✓ "}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:400;cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--blue)}
+.persona{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.match{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;background:var(--card);cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s;text-align:left;width:100%;color:var(--ink)}
+.match:hover{transform:translateY(-2px);box-shadow:0 10px 24px -16px #0b2766}
+.match[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 30%,transparent)}
+.ring{width:64px;height:64px}
+.ring circle{fill:none;stroke-width:6}
+.ring text{font:600 15px "Hanken Grotesk",sans-serif;fill:var(--ink)}
+.match h3{margin:0 0 4px;font-size:17px}
+.match p{margin:0;font-size:14px;color:var(--mute)}
+.gap{display:inline-block;font-size:13px;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red);margin:4px 4px 0 0}
+.have{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.why .bar{grid-template-columns:minmax(80px,40%) minmax(0,1fr) 48px;font-size:14px}
+.tl{position:relative;padding-left:26px;margin:0;list-style:none}
+.tl::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl li{position:relative;padding:0 0 18px}
+.tl li::before{content:"";position:absolute;left:-23px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--card);border:2px solid var(--blue)}
+.tl li.k::before{background:var(--red);border-color:var(--red)}
+.tl b{display:block}
+.tl span{font-size:14px;color:var(--mute)}
+.wk{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:10px 0 4px;font-size:12px;color:#fff;font-weight:600}
+.wk div{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;transition:flex-grow .6s}
+.sup{display:grid;gap:10px}
+.sup div{padding:12px 14px;border-radius:12px;background:var(--pale);font-size:15px}
+.sup div b{display:block}
+.chat{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow:auto;padding:4px}
+.msg{max-width:88%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;font-size:15px;line-height:1.5}
+.msg.u{align-self:flex-end;background:var(--blue);color:var(--on);border-bottom-right-radius:4px}
+.msg.a{align-self:flex-start;background:var(--pale);border-bottom-left-radius:4px}
+.cin{display:flex;gap:8px;margin-top:10px}
+.cin input{flex:1}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#b9c6ea}
+.status i{width:8px;height:8px;border-radius:50%;background:#9ba6bf}
+.status.live i{background:#4fd1a0;box-shadow:0 0 0 4px #4fd1a033}
+
+/* sim */
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin:12px 0}
+.out div{background:var(--pale);border-radius:14px;padding:14px}
+.alt .out div{background:var(--card)}
+.out b{display:block;font-size:clamp(24px,2.6vw,32px);font-weight:300;line-height:1.1;font-variant-numeric:tabular-nums}
+.out span{font-size:14px;color:var(--mute)}
+.gauge{position:relative;height:56px;margin:18px 0 4px}
+.gauge .tr{position:absolute;left:0;right:0;top:24px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--ok),#e9c46a 45%,var(--red))}
+.gauge .nb{position:absolute;top:18px;height:22px;border:2px dashed var(--ink);border-radius:6px;opacity:.6}
+.gauge .pin{position:absolute;top:8px;width:2px;height:40px;background:var(--ink);transition:left .5s cubic-bezier(.2,.8,.2,1)}
+.gauge .pin b{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:13px;white-space:nowrap}
+.gauge .pin.n{background:var(--mute)}.gauge .pin.n b{top:auto;bottom:-20px;color:var(--mute);font-weight:400}
+.rowr{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:12px;align-items:center}
+.rowr output{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+
+/* evidence */
+.ev{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.ev div{border-top:3px solid var(--blue);padding:12px 0 0}
+.ev b{display:block;font-size:30px;font-weight:300;line-height:1.1}
+.ev span{display:block;font-size:14px;color:var(--mute)}
+.ev em{display:inline-block;margin-top:6px;font-style:normal;font-size:13px;padding:2px 8px;border-radius:6px;background:var(--pale)}
+.ev div.weak{border-top-color:var(--mute)}
+
+/* roadmap, arch */
+.road{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;counter-reset:p}
+@media(max-width:900px){.road{grid-template-columns:minmax(0,1fr)}}
+.road div{position:relative;padding:16px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.road div::after{content:"";position:absolute;right:-12px;top:28px;border:7px solid transparent;border-left-color:var(--line)}
+.road div:last-child::after{display:none}
+@media(max-width:900px){.road div::after{display:none}}
+.road b{display:block;font-size:17px}
+.road time{display:inline-block;font-size:13px;color:var(--on);background:var(--blue);padding:2px 10px;border-radius:999px;margin-bottom:8px}
+.road p{font-size:14px;color:var(--mute);margin:6px 0 0}
+.arch{display:grid;gap:10px}
+.layer{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:stretch}
+@media(max-width:700px){.layer{grid-template-columns:minmax(0,1fr)}}
+.layer>b{display:flex;align-items:center;font-size:15px;padding:8px 12px;border-radius:12px;background:var(--deep);color:#fff}
+.layer>div{display:flex;flex-wrap:wrap;gap:8px;padding:8px;border-radius:12px;background:var(--pale)}
+.layer .chip{padding:8px 12px;font-size:14px}
+.layer .chip small{display:block;font-size:12px}
+.flowarrow{text-align:center;color:var(--mute);font-size:14px;line-height:1}
+.gov{border:2px dashed var(--red);border-radius:14px;padding:12px 14px;font-size:15px}
+.kpit{display:grid;gap:14px}
+.kp{display:grid;grid-template-columns:minmax(120px,28%) minmax(0,1fr);gap:12px;align-items:center}
+.kp .ln{position:relative;height:30px}
+.kp .ln::before{content:"";position:absolute;left:0;right:0;top:14px;height:2px;background:var(--line)}
+.kp .seg2{position:absolute;top:13px;height:4px;background:var(--blue);border-radius:2px}
+.kp .d{position:absolute;top:8px;width:14px;height:14px;border-radius:50%;transform:translateX(-50%);border:2px solid var(--card)}
+.kp .d span{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:12px;white-space:nowrap;color:var(--mute)}
+.kp .d.b{background:var(--red)}.kp .d.t1{background:color-mix(in srgb,var(--blue) 55%,var(--card))}.kp .d.t2{background:var(--blue)}
+.kp .d.t2 span{top:auto;bottom:-18px}
+.disag{display:grid;gap:10px}
+.disag div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+@media(max-width:700px){.disag div{grid-template-columns:minmax(0,1fr)}}
+.src{columns:2 320px;font-size:14px;overflow-wrap:anywhere}
+@media(max-width:520px){.steps button{padding:8px 6px;font-size:14px;gap:5px}}
+.src li{break-inside:avoid;margin-bottom:6px}
+footer{background:var(--deep);color:#b9c6ea;font-size:14px}
+footer p{max-width:none}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav><div class="wrap"><b><i></i>Chile Emplea IA</b><div class="scroll" id="nav">
+<a href="#overview">Overview</a><a href="#diagnosis">Diagnosis</a><a href="#agent">Career agent</a><a href="#sme">SMEs</a><a href="#impact">Impact</a><a href="#plan">Plan</a><a href="#build">Architecture</a><a href="#safeguards">Safeguards</a><a href="#sources">Sources</a></div></div></nav>
+
+<header class="hero band" id="overview"><div class="wrap">
+<div>
+<h1>Chile's unemployment hit 10.0%, and one in four young job seekers cannot find work</h1>
+<p class="lede">The floor has moved. The Banco Central now puts the natural rate at 8.2% to 8.8%, so recovery alone will not bring back the 6.9% of the 2010s. This prototype shows where the damage is and how an AI employment service could help, within the limits the evidence sets.</p>
+<div class="kpis">
+<div class="kpi"><b>10.0%</b><span>National unemployment</span><em>+1.6 pp in a year · Aug–Oct 2026</em></div>
+<div class="kpi"><b>25.4%</b><span>Ages 15–24</span><em>18.4% in the same quarter of 2019</em></div>
+<div class="kpi"><b>1,036,291</b><span>People unemployed</span><em>+19.7% in a year</em></div>
+<div class="kpi"><b>27.0%</b><span>Informal employment</span><em>+0.8 pp; formal jobs −101,247</em></div>
+</div>
+<p class="note" style="color:#9fb0d8;margin-top:10px">INE ENE Bulletin No. 337; youth rate from an INE-derived series (OCEC UDP, ProgramBI).</p>
+</div>
+<div>
+<div class="stage" id="stage">
+<canvas id="cv" aria-label="3D map of Chile with a column per region; column height is the unemployment rate"></canvas>
+<div id="tags"></div>
+<div class="ctrl"><div class="seg" role="group" aria-label="Period"><button id="p1" aria-pressed="true">Jun–Aug 2026</button><button id="p2" aria-pressed="false">Aug–Oct 2026</button></div></div>
+<div class="rcard" id="rcard"></div>
+<div class="hint">Drag to rotate · tap a column</div>
+</div>
+<div class="legend3d"><i></i><span>4% → 11%+ unemployment. Grey stubs: the source reports no rate for that region and period.</span></div>
+</div>
+</div></header>
+
+<section class="band" id="diagnosis"><div class="wrap">
+<h2>The rise is structural first, cyclical second</h2>
+<p class="lede">Unemployment has climbed every rolling quarter since late 2025. Women crossed 10% first; men are catching up as manufacturing, ICT and finance shed jobs.</p>
+<div class="grid2">
+<div class="panel"><h3>Unemployment by sex, rolling quarters</h3><svg class="chart" id="trend" role="img" aria-label="Line chart of national, women's and men's unemployment from Aug–Oct 2025 to Aug–Oct 2026"></svg><p class="note">INE. Shaded band: Banco Central natural-rate estimate, 8.2–8.8%.</p></div>
+<div class="panel"><h3>Where today's rate sits against the floor</h3>
+<div class="floor" id="floor"></div>
+<p style="margin-top:14px">Returning to 6% by 2029 would need growth of about <b>5.1–5.4% a year</b> (Okun coefficient 0.35–0.40) against a trend near <b>1.9%</b>. Growth forecasts for 2026 run from −0.6% (OECD, December) to 0.75% (Banco Central upper bound).</p>
+<p class="note">Banco Central IPoM Sep 2026; IMF Okun estimate; OECD Economic Outlook Dec 2026.</p></div>
+</div>
+
+<div class="grid2" style="margin-top:clamp(20px,3vw,40px)">
+<div class="panel"><h3>Young people take the hit</h3>
+<div class="bars" id="ages"></div>
+<p class="note" style="margin-top:12px">Jul–Sep 2025 (light) vs Jul–Sep 2026 (red). SOFOFA analysis of INE. Under-30 graduates: 16.7% unemployed vs 8.5% for all graduates. NEET rate, 18–24: 19% vs OECD 13%.</p></div>
+<div class="panel"><h3>Employment change by sector, year on year</h3>
+<div class="bars" id="sectors"></div>
+<p class="note" style="margin-top:12px">Aug–Oct 2026, INE. Change in jobs within a sector, not a sector unemployment rate. ICT's fall fits AI substitution but does not prove it.</p></div>
+</div>
+
+<div class="grid2" style="margin-top:clamp(20px,3vw,40px)">
+<div class="panel"><h3>What drives it, ranked</h3>
+<div class="rank" id="rank"></div>
+<p class="note" style="margin-top:10px">Red: weight in current unemployment. Blue: strength of evidence. Synthesis of Banco Central, CNEP, OECD PIAAC, World Bank.</p></div>
+<div class="panel"><h3>Where AI can act on each cause</h3>
+<div class="mx" id="mx"></div>
+<p class="note" style="margin-top:10px">Qualitative synthesis from the research review, not estimated causal shares. The top-right cell is where an AI service earns its keep; weak demand sits outside it.</p></div>
+</div>
+</div></section>
+
+<section class="band alt" id="agent"><div class="wrap">
+<h2>Chile Emplea IA: the career agent, working</h2>
+<p class="lede">The review's first priority. It asks why a person is not finding work, then matches skills to occupations with real demand, prices the gap in weeks, and books a route into a paid apprenticeship. It plugs into BNE, SENCE and the municipal OMIL offices instead of replacing them.</p>
+<div class="app">
+<div class="appbar"><div><b>Chile Emplea IA</b> <small>· prototype · bolsa nacional de empleo</small></div><span class="status" id="aist"><i></i><span>AI coach: checking…</span></span></div>
+<div class="steps" role="tablist" id="steps">
+<button role="tab" aria-selected="true" data-v="v1"><span>1</span>Profile</button>
+<button role="tab" aria-selected="false" data-v="v2"><span>2</span>Matches</button>
+<button role="tab" aria-selected="false" data-v="v3"><span>3</span>Pathway</button>
+<button role="tab" aria-selected="false" data-v="v4"><span>4</span>Coach</button>
+</div>
+
+<div class="view on" id="v1">
+<div class="persona"><span class="note">Try a sample job seeker:</span><span class="seg" id="personas"></span></div>
+<div class="form">
+<div><label for="fAge">Age</label><input type="number" id="fAge" min="15" max="70"></div>
+<div><label for="fReg">Region</label><select id="fReg"></select></div>
+<div><label for="fEdu">Highest education</label><select id="fEdu"><option value="0">Primary or incomplete secondary</option><option value="1">Secondary (scientific-humanist)</option><option value="2">Secondary (technical-professional)</option><option value="3">Technical higher education (CFT/IP)</option><option value="4">University degree</option></select></div>
+<div><label for="fMon">Months looking for work</label><input type="number" id="fMon" min="0" max="60"></div>
+</div>
+<h3 style="margin-top:22px">Skills you can show today</h3>
+<div class="skills" id="fSk"></div>
+<div class="form" style="margin-top:16px">
+<label class="tog"><input type="checkbox" id="fCare">I have caring responsibilities</label>
+<label class="tog"><input type="checkbox" id="fRemote">I need remote or part-time work</label>
+<label class="tog"><input type="checkbox" id="fDev">I have a device and internet at home</label>
+<label class="tog"><input type="checkbox" id="fFormal">My last job was formal (contract)</label>
+</div>
+<div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn pri" id="go">Find my matches</button><span class="note">Profile stays in this browser. Gender and nationality are never asked and never used to rank.</span></div>
+</div>
+
+<div class="view" id="v2">
+<div class="grid2">
+<div><h3>Best-fit occupations</h3><div id="mlist"></div><p class="note">Sample occupation catalogue built from the review's training tracks and strategic industries; demand notes cite ENADEL 2024 and INE sector data.</p></div>
+<div><h3 id="wtitle">Why this recommendation</h3><div class="panel why"><div class="bars" id="why"></div><div id="wgaps" style="margin-top:14px"></div><p class="note" id="wdemand" style="margin-top:12px"></p></div>
+<button class="btn pri" style="margin-top:14px" id="toPath">Build my pathway</button></div>
+</div>
+</div>
+
+<div class="view" id="v3">
+<div class="grid2">
+<div><h3 id="ptitle">Pathway</h3>
+<div class="wk" id="wkbar"></div><p class="note" id="wknote"></p>
+<ol class="tl" id="tl"></ol></div>
+<div><h3>Support the agent lines up</h3><div class="sup" id="sup"></div>
+<p class="note" style="margin-top:12px">Signposts only. Eligibility is confirmed by a person at the OMIL; the system never denies a benefit (Law 21.719, in force 1 Dec 2026).</p></div>
+</div>
+</div>
+
+<div class="view" id="v4">
+<div class="grid2">
+<div>
+<h3>Practise with the coach</h3>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px" id="cq">
+<button class="btn" data-q="interview">Mock interview</button><button class="btn" data-q="gaps">Explain my gaps</button><button class="btn" data-q="cv">Draft a CV summary</button></div>
+<div class="seg" role="group" aria-label="Language" style="margin-bottom:12px"><button id="lEs" aria-pressed="true">Español</button><button id="lEn" aria-pressed="false">English</button></div>
+<div class="chat" id="chat" aria-live="polite"></div>
+<form class="cin" id="cform"><input type="text" id="cmsg" placeholder="Answer or ask the coach…" autocomplete="off"><button class="btn pri" id="csend">Send</button></form>
+<p class="note" id="cnote" style="margin-top:8px"></p>
+</div>
+<div class="panel"><h3>What the coach knows</h3><p style="font-size:15px">Only the profile on step 1 and the selected match. It is told to invent no vacancies, wages or programme rules and to send rule questions to the OMIL. Every answer can be discarded; nothing it says changes a benefit.</p>
+<h3 style="margin-top:18px">What it should not do</h3><p style="font-size:15px">Apply for jobs on its own, score people for caseworkers to triage away, or stand in for a counsellor for anyone out of work 12 months or more. In Switzerland's Fribourg trial, caseworkers shown duration predictions shifted effort toward the easy cases.</p></div>
+</div>
+</div>
+</div>
+<p class="note" style="margin-top:12px">Sample job seekers and the occupation catalogue are illustrative. The coach uses Claude when this page is allowed to ask it; otherwise it runs a scripted offline demo.</p>
+</div></section>
+
+<section class="band" id="sme"><div class="wrap">
+<h2>The jobs are lost in small firms, so the second tool is for them</h2>
+<p class="lede">Micro, small and medium firms lost 119,793 formal wage jobs in a year while total private formal wage employment fell 110,512. Few of them use AI. Pyme Copilot pairs a co-funded voucher with an assistant that does the paperwork and finds customers, and pays out on sustained hiring, not on software bought.</p>
+<div class="grid2">
+<div class="panel">
+<h3>Pyme Copilot readiness check</h3>
+<label for="sSize">Firm size</label><select id="sSize"><option value="0">Small</option><option value="1">Medium</option><option value="2">Large</option></select>
+<div class="bars" id="adopt" style="margin:16px 0"></div>
+<p class="note">Share of Latin American firms using AI, by size (ILIA 2026). Chile overall: 13.5%.</p>
+<label style="margin-top:16px">Where would help most?</label><div class="skills" id="sFn"></div>
+</div>
+<div><div id="sOut" class="sup"></div>
+<p class="note" style="margin-top:12px">Business functions and mechanisms from the research review. KPI targets: firms using AI 13.5% → 25% (2028) → 35% (2030), checked against firms outside the programme.</p></div>
+</div>
+</div></section>
+
+<section class="band alt" id="impact"><div class="wrap">
+<h2>What a realistic win looks like</h2>
+<p class="lede">About 104,000 extra jobs move the rate one point. The best trials of AI job matching move employment by fractions of a point, so the simulator lets you add displacement and deadweight instead of assuming every placement is new.</p>
+<div class="grid2">
+<div class="panel">
+<div class="seg" role="group" aria-label="Scenario" id="scen" style="margin-bottom:16px"></div>
+<label for="sJobs">Gross placements through the programme</label><div class="rowr"><input type="range" id="sJobs" min="0" max="200000" step="5000"><output id="oJobs"></output></div>
+<label for="sDisp" style="margin-top:12px">Displacement: placements that push out another job seeker</label><div class="rowr"><input type="range" id="sDisp" min="0" max="80" step="5"><output id="oDisp"></output></div>
+<label for="sDead" style="margin-top:12px">Deadweight: people who would have found work anyway</label><div class="rowr"><input type="range" id="sDead" min="0" max="80" step="5"><output id="oDead"></output></div>
+<label for="sVa" style="margin-top:12px">Annual value added per new worker (US$)</label><div class="rowr"><input type="range" id="sVa" min="10000" max="50000" step="1000"><output id="oVa"></output></div>
+<p class="note" style="margin-top:12px">Denmark's trial: gains when few were treated were fully offset near full rollout. Wage subsidies carry deadweight risk.</p>
+</div>
+<div>
+<div class="out"><div><b id="rNet"></b><span>Net additional jobs</span></div><div><b id="rRate"></b><span>Unemployment rate</span></div><div><b id="rGdp"></b><span>GDP added a year</span></div><div><b id="rPc"></b><span>GDP per person</span></div></div>
+<div class="panel"><div class="gauge" id="gauge"></div><p class="note" style="margin-top:28px">Dashed box: natural-rate band 8.2–8.8%. Baseline 10.0%, labour force 10,387,288, population 19,859,921, 2025 GDP US$357.37 billion.</p></div>
+<div class="panel" style="margin-top:12px"><h3>Productivity, separately</h3>
+<label for="sShare">Share of GDP in firms adopting AI</label><div class="rowr"><input type="range" id="sShare" min="0" max="40" step="1"><output id="oShare"></output></div>
+<label for="sGain">Sustained value-added gain in those firms</label><div class="rowr"><input type="range" id="sGain" min="0" max="20" step="0.5"><output id="oGain"></output></div>
+<p style="margin:10px 0 0"><b id="rProd"></b></p>
+<p class="note">Do not add this to the jobs result without removing overlap. Gross arithmetic, no feedback effects or programme cost.</p></div>
+</div>
+</div>
+<h3 style="margin-top:clamp(24px,3vw,40px)">What the trials actually found</h3>
+<div class="ev" id="ev"></div>
+</div></section>
+
+<section class="band" id="plan"><div class="wrap">
+<h2>Pilot small, randomise, then scale what works</h2>
+<p class="lede">Start with 10,000 young people in the regions above 10%, compare against existing services, and expand only the arms that raise net formal hiring.</p>
+<div class="road" id="road"></div>
+<div class="grid2" style="margin-top:clamp(24px,3vw,40px)">
+<div><h3>Pilot arms to compare</h3><ol class="tl" id="arms"></ol></div>
+<div><h3>Targets, baseline to 2030</h3><div class="kpit" id="kpit"></div><p class="note" style="margin-top:12px">Red: baseline (latest). Light blue: 2028. Blue: 2030. Deliberately modest; 7.5% is still near the bottom of the natural-rate band.</p></div>
+</div>
+<h3 style="margin-top:clamp(24px,3vw,40px)">Reforms AI cannot replace</h3>
+<div class="sup" id="nonai" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))"></div>
+</div></section>
+
+<section class="band alt" id="build"><div class="wrap">
+<h2>Architecture: start with one model and a database</h2>
+<p class="lede">The first version needs Python, FastAPI, PostgreSQL with pgvector, one LLM and a responsive web app. Forecasting, the knowledge graph and the counsellor console come after the pilot shows value.</p>
+<div class="arch" id="arch"></div>
+<div class="gov" style="margin-top:12px"><b>Governance across every layer:</b> role-based access, encryption and audit logging; published fairness audits; appeals with human review; data minimisation under Law 21.719; individual risk scores never used to deny benefits or jobs.</div>
+</div></section>
+
+<section class="band" id="safeguards"><div class="wrap">
+<h2>Risks, and what stops each one</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Risk</th><th>Mitigation</th></tr></thead><tbody id="risks"></tbody></table></div>
+<h3 style="margin-top:clamp(24px,3vw,40px)">Where the two source documents disagree</h3>
+<p class="note">Most differences are different periods or definitions, not errors. The prototype labels which figure it uses.</p>
+<div class="disag" id="disag"></div>
+</div></section>
+
+<section class="band alt" id="sources"><div class="wrap">
+<h2>Sources</h2>
+<ol class="src" id="srcs"></ol>
+<p class="note">Built from two research documents dated December 2026. Figures are as reported there; the occupation catalogue, sample job seekers, pathway lengths and simulator are illustrative design content, not forecasts or announced policy.</p>
+</div></section>
+<footer class="band"><div class="wrap"><p>Chile Emplea IA is a design prototype. It is not affiliated with the Government of Chile, SENCE, BNE or INE.</p></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- Regions ---------- */
+const REG=[
+{n:'Arica y Parinacota',lat:-18.4,lon:-69.8,op:'Cross-border logistics, tourism'},
+{n:'Tarapacá',lat:-20.3,lon:-69.6,op:'Mining services, port logistics',note:'Rate fell 0.8 pp in May–Jul 2026; level not reported'},
+{n:'Antofagasta',lat:-23.8,lon:-69.4,op:'Mining technology, maintenance, robotics, renewable energy',note:'Rate fell 0.2 pp in May–Jul 2026; level not reported'},
+{n:'Atacama',lat:-27.5,lon:-70.0,a:9.5,b:9.1,w:10.7,inf:27.9,op:'Mining technology, maintenance, robotics, renewable energy'},
+{n:'Coquimbo',lat:-30.6,lon:-70.9,op:'Agriculture, astronomy tourism, mining services'},
+{n:'Valparaíso',lat:-32.7,lon:-71.3,a:10.2,w:11.4,inf:28.3,op:'Port logistics, trade technology, tourism'},
+{n:'Metropolitana',lat:-33.55,lon:-70.65,a:9.8,b:10.5,op:'Software, fintech, business services, startups, data centres'},
+{n:"O'Higgins",lat:-34.4,lon:-71.0,a:10.8,w:13.2,op:'Agriculture, food processing, agricultural technology'},
+{n:'Maule',lat:-35.6,lon:-71.5,a:9.5,inf:30.6,op:'Agriculture, food processing, agricultural technology'},
+{n:'Ñuble',lat:-36.6,lon:-72.0,a:11.2,w:12.0,inf:32.2,op:'Agriculture, forestry, agri-food'},
+{n:'Biobío',lat:-37.5,lon:-72.6,a:10.7,op:'Advanced manufacturing, forestry, logistics'},
+{n:'La Araucanía',lat:-38.7,lon:-72.4,a:10.1,b:9.4,w:10.5,inf:33.3,op:'Agriculture, tourism, rural enterprise'},
+{n:'Los Ríos',lat:-40.0,lon:-72.7,a:10.2,inf:33.2,op:'Forestry, dairy, tourism'},
+{n:'Los Lagos',lat:-42.3,lon:-72.8,op:'Aquaculture, seafood technology, environmental monitoring'},
+{n:'Aysén',lat:-46.5,lon:-72.6,a:4.0,aP:'May–Jul 2026',op:'Aquaculture, tourism'},
+{n:'Magallanes',lat:-52.8,lon:-71.3,op:'Renewable energy, tourism, emerging hydrogen'}];
+let period='a';
+const rateOf=r=>period==='a'?r.a:r.b;
+
+/* ---------- 3D map ---------- */
+const OUT=[[-17.5,-69.5],[-17.6,-69.3],[-18.4,-69.1],[-19.6,-68.6],[-20.9,-68.4],[-21.6,-68.1],[-22.9,-67.3],[-24.0,-67.2],[-24.5,-68.5],[-26.0,-68.6],[-27.1,-68.8],[-28.4,-69.6],[-29.4,-70.0],[-30.8,-70.2],[-32.0,-70.3],[-33.0,-70.0],[-34.2,-70.3],[-35.1,-70.5],[-36.3,-70.9],[-37.3,-71.1],[-38.6,-71.0],[-39.6,-71.6],[-41.0,-71.9],[-42.2,-71.8],[-43.5,-71.7],[-44.6,-71.4],[-45.9,-71.7],[-46.6,-71.6],[-47.6,-72.3],[-48.6,-72.5],[-49.4,-73.3],[-50.5,-73.2],[-51.2,-72.3],[-52.0,-71.9],[-52.2,-69.8],[-52.6,-68.6],[-53.6,-68.3],[-54.9,-68.6],[-55.4,-68.8],[-55.9,-67.4],[-55.7,-69.5],[-55.1,-71.3],[-54.4,-73.2],[-53.4,-74.6],[-52.4,-75.0],[-51.0,-75.3],[-49.6,-75.6],[-48.0,-75.4],[-46.8,-75.6],[-46.0,-75.1],[-45.1,-74.4],[-43.9,-74.0],[-43.1,-74.4],[-41.9,-74.1],[-41.5,-73.8],[-40.6,-73.8],[-39.8,-73.4],[-38.5,-73.6],[-37.6,-73.7],[-36.8,-73.2],[-35.9,-72.8],[-35.3,-72.5],[-34.4,-72.1],[-33.6,-71.7],[-33.0,-71.7],[-32.2,-71.5],[-31.0,-71.7],[-29.9,-71.4],[-28.8,-71.4],[-27.6,-71.0],[-26.3,-70.7],[-25.4,-70.5],[-24.2,-70.6],[-23.5,-70.5],[-22.0,-70.25],[-20.8,-70.2],[-19.6,-70.25],[-18.5,-70.35],[-17.9,-70.2]];
+const X=lat=>(-lat-36.6)*1.0, Z=lon=>(lon+71)*0.82;
+const stage=$('#stage'),cv=$('#cv'),tagsEl=$('#tags');
+const ramp=v=>{const lo=[143,179,255],mid=[242,242,242],hi=[213,43,30];const t=Math.max(0,Math.min(1,(v-4)/7.5));const [a,b,u]=t<.45?[lo,mid,t/.45]:[mid,hi,(t-.45)/.55];return a.map((x,i)=>Math.round(x+(b[i]-x)*u))};
+let sel=REG.findIndex(r=>r.n==='Ñuble');
+function card(){const r=REG[sel],v=rateOf(r);const per=period==='a'?(r.aP||'Jun–Aug 2026'):'Aug–Oct 2026';
+const extra=[r.w&&period==='a'?`Women ${r.w}%`:null,r.inf&&period==='a'?`informality ${r.inf}%`:null].filter(Boolean).join(' · ');
+$('#rcard').innerHTML=`<h3>${esc(r.n)}</h3><div class="big">${v!=null?v.toFixed(1)+'%':'No rate in source'}</div><div>${esc(v!=null?per:(r.note||'Not reported for '+per))}${extra?' · '+esc(extra):''}</div><p>Opportunities: ${esc(r.op)}</p>`}
+card();
+let three=null;
+if(window.THREE){try{three=init3d()}catch(e){console.error(e)}}
+if(!three){cv.style.display='none';$('.hint').textContent='3D view unavailable; showing region details only'}
+function init3d(){
+const T=THREE,R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const S=new T.Scene(),C=new T.PerspectiveCamera(30,1,0.1,400);
+S.add(new T.HemisphereLight(0xcfe0ff,0x0a1a40,0.75));
+const sun=new T.DirectionalLight(0xffffff,0.95);sun.position.set(-14,30,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-26,right:26,top:14,bottom:-14,near:1,far:90});S.add(sun);
+const G=new T.Group();S.add(G);
+const sh=new T.Shape();OUT.forEach(([la,lo],i)=>{const x=X(la),y=-Z(lo);i?sh.lineTo(x,y):sh.moveTo(x,y)});
+const lg=new T.ExtrudeGeometry(sh,{depth:0.35,bevelEnabled:true,bevelThickness:.08,bevelSize:.06,bevelSegments:2});lg.rotateX(-Math.PI/2);
+const land=new T.Mesh(lg,new T.MeshStandardMaterial({color:0x2a4f9e,roughness:.75,metalness:.05}));land.receiveShadow=true;land.castShadow=true;G.add(land);
+const edge=new T.LineSegments(new T.EdgesGeometry(lg,30),new T.LineBasicMaterial({color:0x8fb3ff,transparent:true,opacity:.45}));G.add(edge);
+const ground=new T.Mesh(new T.PlaneGeometry(120,60),new T.ShadowMaterial({opacity:.28}));ground.rotation.x=-Math.PI/2;ground.position.y=-0.01;ground.receiveShadow=true;G.add(ground);
+const grid=new T.GridHelper(80,40,0x3a5fae,0x1d3a7a);grid.position.y=-0.02;grid.material.transparent=true;grid.material.opacity=.25;G.add(grid);
+const cols=REG.map((r,i)=>{const m=new T.Mesh(new T.CylinderGeometry(.5,.5,1,28),new T.MeshStandardMaterial({color:0x888888,roughness:.35,metalness:.1,emissive:0x000000}));
+m.position.set(X(r.lat),0,Z(r.lon));m.castShadow=true;m.userData={i,h:.01,t:.01};G.add(m);
+const cap=new T.Mesh(new T.CircleGeometry(.62,32),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0}));cap.rotation.x=-Math.PI/2;cap.position.set(m.position.x,.46,m.position.z);G.add(cap);m.userData.cap=cap;
+const el=document.createElement('div');el.className='tag';tagsEl.appendChild(el);m.userData.el=el;return m});
+const target=()=>cols.forEach(m=>{const v=rateOf(REG[m.userData.i]);m.userData.t=v!=null?v*0.85:0.2;const c=v!=null?ramp(v):[90,104,140];m.material.color.setRGB(c[0]/255,c[1]/255,c[2]/255);
+m.userData.el.textContent=v!=null?v.toFixed(1)+'%':'n/a';m.userData.el.className='tag'+(v!=null?'':' na')});
+target();
+let th=null,ph=0.92,vth=0,vph=0,drag=null,idle=0,need=true,vis=true;
+const ray=new T.Raycaster(),mp=new T.Vector2();
+function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();need=true}
+const ro=new ResizeObserver(size);ro.observe(stage);size();
+function pick(e){const b=cv.getBoundingClientRect();mp.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(mp,C);const h=ray.intersectObjects(cols);return h.length?h[0].object.userData.i:-1}
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,moved:0};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);vth=-dx*0.006;vph=-dy*0.004;drag.x=e.clientX;drag.y=e.clientY;idle=0}else{const i=pick(e);cv.style.cursor=i>=0?'pointer':'grab'}});
+cv.addEventListener('pointerup',e=>{if(drag&&drag.moved<6){const i=pick(e);if(i>=0){sel=i;card();need=true}}drag=null});
+const io=new IntersectionObserver(es=>{vis=es[0].isIntersecting});io.observe(stage);
+const v3=new T.Vector3();
+function frame(t){requestAnimationFrame(frame);if(!vis)return;
+idle++;if(!drag&&!RM&&idle>90)vth+= (Math.sin(t/4000)*0.0009);
+th+=vth;ph=Math.max(0.35,Math.min(1.35,ph+vph));vth*=0.9;vph*=0.85;
+let moving=Math.abs(vth)>1e-5||Math.abs(vph)>1e-5;
+cols.forEach(m=>{const u=m.userData,d=u.t-u.h;if(Math.abs(d)>1e-3){u.h+=RM?d:d*0.08;moving=true}m.scale.y=u.h;m.position.y=u.h/2;
+const on=u.i===sel;m.material.emissive.setHex(on?0x331010:0);u.cap.material.opacity+=((on?.55:0)-u.cap.material.opacity)*.15;u.cap.position.y=u.h+.02});
+if(th===null)th=C.aspect>1.05?-0.42:-0.95;const wide=C.aspect>1.05,r=wide?Math.max(42,76/C.aspect):40;C.position.set(r*Math.sin(ph)*Math.sin(th),r*Math.cos(ph),r*Math.sin(ph)*Math.cos(th));C.lookAt(wide?1.5:-3,2.5,0);
+R.render(S,C);
+const w=stage.clientWidth,h=stage.clientHeight,box=[];
+cols.map(m=>{v3.set(m.position.x,m.userData.h+.35,m.position.z).project(C);const v=rateOf(REG[m.userData.i]);return{m,x:(v3.x+1)/2*w,y:(1-v3.y)/2*h,z:v3.z,p:m.userData.i===sel?99:(v??0)}})
+.sort((a,b)=>b.p-a.p).forEach(o=>{const el=o.m.userData.el,hit=box.some(q=>Math.abs(q.x-o.x)<40&&Math.abs(q.y-o.y)<18),show=o.z<1&&!hit;
+el.style.left=o.x+'px';el.style.top=o.y+'px';el.style.opacity=show?1:0;el.style.fontSize=o.p===99?'16px':'13px';if(show)box.push(o)})}
+requestAnimationFrame(frame);
+return{update(){target();card()}};
+}
+function setPeriod(p){period=p;$('#p1').setAttribute('aria-pressed',p==='a');$('#p2').setAttribute('aria-pressed',p==='b');if(rateOf(REG[sel])==null){const k=REG.findIndex(r=>rateOf(r)!=null);sel=k}three?three.update():card()}
+$('#p1').onclick=()=>setPeriod('a');$('#p2').onclick=()=>setPeriod('b');
+
+/* ---------- Trend chart ---------- */
+const TL=['A–O 25','S–N','O–D','N–J 26','D–F','J–M','F–A','M–M','A–J','M–J','J–A','J–S','A–O 26'];
+const SER=[{k:'Women',c:'var(--red)',d:[8.8,8.8,8.5,8.7,9.0,10.0,10.5,10.5,10.4,10.3,10.3,10.5,10.7]},{k:'National',c:'var(--ink)',d:[8.4,8.4,8.0,8.3,8.3,8.9,9.1,9.4,9.4,9.5,9.6,9.8,10.0]},{k:'Men',c:'var(--blue)',d:[8.2,8.1,7.7,8.0,7.8,8.1,8.0,8.6,8.7,8.9,9.1,9.3,9.4]}];
+const tsvg=$('#trend');
+function drawTrend(){const W=tsvg.clientWidth,H=300,l=34,r=84,t=14,b=30,y0=7,y1=11;const x=i=>l+i*(W-l-r)/(TL.length-1),y=v=>t+(y1-v)/(y1-y0)*(H-t-b);
+let s=`<rect x="${l}" y="${y(8.8)}" width="${W-l-r}" height="${y(8.2)-y(8.8)}" fill="var(--blue)" opacity=".12"/>`;
+for(let v=7;v<=11;v++)s+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${y(v)+4}" text-anchor="end">${v}%</text>`;
+const step=W<520?3:2;TL.forEach((L,i)=>{if(i%step===0||i===TL.length-1)s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${L}</text>`});
+const ends=SER.map(S=>y(S.d.at(-1)));ends[0]=Math.min(ends[0],ends[1]-16);ends[2]=Math.max(ends[2],ends[1]+16);
+SER.forEach((S,j)=>{const p=S.d.map((v,i)=>`${x(i)},${y(v)}`).join(' ');s+=`<polyline points="${p}" fill="none" stroke="${S.c}" stroke-width="${j===1?3:2}" stroke-linejoin="round" class="ln" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1"/>`;
+s+=`<circle cx="${x(TL.length-1)}" cy="${y(S.d.at(-1))}" r="4" fill="${S.c}"/><text class="lbl" x="${W-r+8}" y="${ends[j]+4}" style="fill:${S.c}">${S.k} ${S.d.at(-1).toFixed(1)}</text>`});
+tsvg.setAttribute('viewBox',`0 0 ${W} ${H}`);tsvg.innerHTML=s;
+requestAnimationFrame(()=>$$('#trend .ln').forEach((p,i)=>{p.style.transition=RM?'none':`stroke-dashoffset 1.4s ${i*.15}s cubic-bezier(.3,.7,.2,1)`;p.style.strokeDashoffset=0}))}
+const tro=new ResizeObserver(drawTrend);tro.observe(tsvg);
+
+/* ---------- Floor scale ---------- */
+const lo=5,hi=11,pc=v=>(v-lo)/(hi-lo)*100;
+$('#floor').innerHTML=`<div class="axis"></div><div class="band8" style="left:${pc(8.2)}%;width:${pc(8.8)-pc(8.2)}%"></div>`+
+[{v:6.9,b:'6.9%',t:'2010–19 average',c:'up',d:1},{v:8.5,b:'8.2–8.8%',t:'natural rate',c:'up'},{v:10,b:'10.0%',t:'Aug–Oct 2026',c:'up now',d:1},{v:7.5,b:'7.5%',t:'2030 target',c:'dn',d:1}].map(m=>(m.d?`<i class="dot${m.c.includes('now')?' now':''}" style="left:${pc(m.v)}%"></i>`:'')+`<div class="mk ${m.c}" style="left:${pc(m.v)}%"><b>${m.b}</b>${m.t}</div>`).join('')+
+[5,6,9,11].map(v=>`<span class="tk" style="left:${pc(v)}%">${v}%</span>`).join('');
+
+/* ---------- Bars ---------- */
+const AGES=[['15–24',19.7,24.4],['25–49',8.3,9.7],['50+',6.5,6.8]];
+$('#ages').innerHTML=AGES.map(([k,a,b])=>`<div class="bar"><span>${k}</span><div class="t" style="height:24px"><div class="f" data-w="${a/26*100}" style="width:0;height:10px;opacity:.35"></div><div class="f r" data-w="${b/26*100}" style="width:0;top:12px;height:10px"></div></div><b>${b}%</b></div>`).join('');
+const SEC=[['Information and communications',-18.9],['Other services',-11.5],['Finance and insurance',-11.4],['Manufacturing',-4.7],['Construction',4.3],['Education',5.3],['Transportation',8.3]];
+$('#sectors').innerHTML=SEC.map(([k,v])=>`<div class="div"><span>${k}</span><div class="t"><div class="f" data-w="${Math.abs(v)/20*50}" style="${v<0?'right:50%':'left:50%'};width:0;background:${v<0?'var(--red)':'var(--ok)'}"></div></div><b style="text-align:right">${v>0?'+':''}${v}%</b></div>`).join('');
+const RANK=[['Labour costs rising faster than productivity',3,2,'Minimum wage, 40-hour law, pension contribution'],['Cyclical slowdown in 2026',3,3,'Drives the 2026 increase'],['Low productivity and investment since ~2014',3,3,'TFP trend down since the 1990s'],['Automation and technology adoption',2,2,'Hits formal workers under 30 hardest'],['Low adult skills and mismatch',2,3,'Last of 31 in PIAAC; amplifies the rest'],['Care burdens and barriers for women',2,3,'Mainly through participation'],['Immigration',1,2,'Foreign nationals 7.6% vs Chileans 10.3%']];
+const dots=(n,c='')=>`<span class="dots ${c}">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
+$('#rank').innerHTML=RANK.map(([k,w,e,s])=>`<div><span><b style="font-weight:500">${k}</b><br><small>${s}</small></span>${dots(w)}<span class="dots ev">${[1,2,3].map(i=>`<i class="${i<=e?'on':''}"></i>`).join('')}</span></div>`).join('');
+const MX={'VH|VH':['Skills mismatch','Inadequate job-market information'],'H|VH':['Low business productivity','Lack of practical experience'],'VH|H':['Insufficient job creation'],'H|H':['Automation displacement','Informal employment','Geographic mismatch','Limited diversification'],'VH|M':['Weak domestic demand'],'H|M':['Gender and childcare barriers','Regulatory and financing barriers']};
+const lev=[['VH','Very high'],['H','High'],['M','Moderate']];
+let mh='<span></span>'+['High','Very high'].map(x=>`<span class="h">Employment impact: ${x}</span>`).join('');
+$('#mx').style.gridTemplateColumns='auto repeat(2,minmax(0,1fr))';
+lev.forEach(([a,al])=>{mh+=`<span class="v">AI potential: ${al}</span>`;['H','VH'].forEach(i=>{const it=MX[i+'|'+a]||[];mh+=`<div class="c${a==='VH'?' hot':''}">${it.map(x=>`<span class="chip">${x}</span>`).join('')}</div>`})});
+$('#mx').innerHTML=mh;
+const bio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.querySelectorAll('.f[data-w]').forEach(f=>f.style.width=f.dataset.w+'%');bio.unobserve(e.target)}}),{threshold:.2});
+$$('.bars').forEach(b=>bio.observe(b));
+
+/* ---------- Career agent ---------- */
+const SK={xl:'Spreadsheets',of:'Office software',wr:'Written communication',cs:'Customer service',en:'English',ai:'AI tools',inv:'Inventory systems',wh:'Warehouse safety',el:'Electrical basics',me:'Mechanical repair',sen:'Sensors and instruments',pr:'Programming basics',sql:'SQL and data',dv:'Data visualisation',net:'Networks and hardware',cy:'Cybersecurity basics',dm:'Digital marketing',ag:'Agronomy basics',bio:'Biology basics',hc:'Health admin systems',sf:'Safety procedures',dr:'Driving licence B'};
+const MOD={xl:['Spreadsheets for operations',2,'AI tutor'],of:['Office productivity',1,'AI tutor'],wr:['Workplace writing in Spanish',2,'AI tutor + mentor'],cs:['Customer service practice',1,'Simulation'],en:['Workplace English',6,'AI tutor + conversation class'],ai:['AI tools for everyday work',1,'AI tutor'],inv:['Inventory and WMS systems',2,'Simulation'],wh:['Warehouse safety certificate',1,'In person'],el:['Electrical fundamentals',4,'Lab, TP institute'],me:['Mechanical maintenance',4,'Lab, TP institute'],sen:['Sensors and predictive maintenance',3,'Simulation + lab'],pr:['Programming foundations',6,'AI tutor + project'],sql:['SQL and data handling',3,'AI tutor'],dv:['Dashboards and reporting',2,'AI tutor'],net:['Networks and hardware',3,'Lab'],cy:['Cybersecurity basics',3,'AI tutor + lab'],dm:['Digital marketing',2,'AI tutor'],ag:['Agronomy for technicians',3,'Field course'],bio:['Biology for aquaculture',3,'Field course'],hc:['Health administration systems',2,'Simulation'],sf:['Occupational safety',1,'In person'],dr:['Class B licence',3,'Driving school']};
+const OCC=[
+{t:'Logistics operations assistant',s:['xl','inv','wr','wh'],e:1,reg:['Valparaíso','Biobío','Metropolitana','Antofagasta'],rem:0,d:'Transport and storage had the most unfilled vacancies in ENADEL 2024 (7,465); transport employment +8.3% y/y.'},
+{t:'AI-enabled administrative assistant',s:['of','ai','wr','cs'],e:1,reg:[],rem:1,d:'Entry office roles are exposed to generative AI; this track trains people to work with the tools rather than be replaced by them.'},
+{t:'Junior data and reporting analyst',s:['xl','sql','dv','en'],e:3,reg:['Metropolitana','Valparaíso','Biobío'],rem:1,d:'Builds on Talento Digital para Chile, whose preselection raised formal employment 8 pp after six months.'},
+{t:'Industrial maintenance technician',s:['el','me','sen','sf'],e:2,reg:['Antofagasta','Atacama','Tarapacá','Biobío'],rem:0,d:'Mining is shifting from operators to technicians; predictive maintenance needs people who read sensor data.'},
+{t:'Junior developer and QA tester',s:['pr','en','sql','wr'],e:3,reg:['Metropolitana','Valparaíso'],rem:1,d:'ICT employment fell 18.9% y/y, so expect stiff competition; pair with service-export employers.'},
+{t:'IT support and security trainee',s:['net','cy','cs','of'],e:2,reg:['Metropolitana','Biobío','Valparaíso'],rem:1,d:'Supports SMEs adopting AI and the data-centre build-out in the Metropolitan Region.'},
+{t:'Precision agriculture technician',s:['ag','sen','xl','dr'],e:1,reg:["O'Higgins",'Maule','Ñuble','La Araucanía','Coquimbo'],rem:0,d:'Agriculture, forestry and fishing had 5,335 unfilled vacancies in ENADEL 2024.'},
+{t:'Health administration assistant',s:['hc','of','cs','wr'],e:1,reg:[],rem:0,d:'Health demand stays high while scheduling and records move to digital systems.'},
+{t:'E-commerce operations associate',s:['dm','cs','of','inv'],e:1,reg:['Metropolitana','Valparaíso'],rem:1,d:'Helps small firms sell online; demand depends on SME growth.'},
+{t:'Solar and energy systems technician',s:['el','sf','sen','dr'],e:2,reg:['Antofagasta','Atacama','Magallanes','Coquimbo'],rem:0,d:'Renewable investment and construction are the positive job channel in the energy transition.'},
+{t:'Aquaculture monitoring technician',s:['bio','sen','xl','sf'],e:1,reg:['Los Lagos','Aysén'],rem:0,d:'Computer-vision feeding and disease detection need trained operators on site.'},
+{t:'Tourism digital coordinator',s:['en','dm','cs','wr'],e:1,reg:['La Araucanía','Valparaíso','Magallanes','Los Lagos','Los Ríos','Arica y Parinacota'],rem:1,d:'Many tourism SMEs are barely visible online; multilingual marketing is the gap.'},
+{t:'Data centre technician',s:['net','el','sf','en'],e:2,reg:['Metropolitana'],rem:0,d:'ChileValora defined three data-centre occupational profiles in Feb 2026; few permanent jobs per megawatt.'},
+{t:'Multilingual remote support agent',s:['en','cs','ai','wr'],e:1,reg:[],rem:1,d:'Service exports to the US, Spain and Latin America; Colombia, Costa Rica and Mexico compete on wages.'},
+{t:'Manufacturing quality operator',s:['me','sf','xl','sen'],e:1,reg:['Biobío','Metropolitana','Maule'],rem:0,d:'Manufacturing had 3,681 unfilled vacancies in ENADEL 2024 even as employment fell 4.7%.'}];
+const PERS=[
+{k:'Valparaíso, 22',age:22,reg:'Valparaíso',edu:1,mon:5,sk:['of','cs','xl'],care:false,rem:false,dev:true,formal:false},
+{k:'Ñuble, 24, TP graduate',age:24,reg:'Ñuble',edu:2,mon:8,sk:['el','sf','of'],care:true,rem:false,dev:true,formal:false},
+{k:'Biobío, 52, out 14 months',age:52,reg:'Biobío',edu:2,mon:14,sk:['me','sf','dr','inv'],care:false,rem:false,dev:false,formal:true}];
+$('#fReg').innerHTML=REG.map(r=>`<option>${esc(r.n)}</option>`).join('');
+$('#fSk').innerHTML=Object.entries(SK).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="false">${v}</button>`).join('');
+$('#fSk').onclick=e=>{const b=e.target.closest('button');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')};
+$('#personas').innerHTML=PERS.map((p,i)=>`<button data-i="${i}" aria-pressed="false">${p.k}</button>`).join('');
+let P=store.get('cei-profile',null)||{...PERS[0]};
+function fill(p){$('#fAge').value=p.age;$('#fReg').value=p.reg;$('#fEdu').value=p.edu;$('#fMon').value=p.mon;$$('#fSk button').forEach(b=>b.setAttribute('aria-pressed',p.sk.includes(b.dataset.k)));
+$('#fCare').checked=p.care;$('#fRemote').checked=p.rem;$('#fDev').checked=p.dev;$('#fFormal').checked=p.formal;
+$$('#personas button').forEach((b,i)=>b.setAttribute('aria-pressed',PERS[i].k===p.k))}
+function read(){return{k:'',age:+$('#fAge').value||22,reg:$('#fReg').value,edu:+$('#fEdu').value,mon:+$('#fMon').value||0,sk:$$('#fSk button[aria-pressed=true]').map(b=>b.dataset.k),care:$('#fCare').checked,rem:$('#fRemote').checked,dev:$('#fDev').checked,formal:$('#fFormal').checked}}
+$('#personas').onclick=e=>{const b=e.target.closest('button');if(!b)return;P={...PERS[+b.dataset.i]};fill(P);run(false)};
+let M=[],pick=0;
+function score(o,p){const have=o.s.filter(k=>p.sk.includes(k)),gap=o.s.filter(k=>!p.sk.includes(k));
+const sk=have.length/o.s.length,rg=o.reg.length===0?.6:o.reg.includes(p.reg)?1:.25,edu=p.edu>=o.e?1:Math.max(0,1-(o.e-p.edu)*.4);
+const fit=(p.rem||p.care)?(o.rem?1:.4):1,acc=(!p.dev&&o.rem)?.5:1;
+const parts=[['Skills you already have',sk,.55],['Regional demand',rg,.2],['Education fit',edu,.15],['Fits your constraints',fit*acc,.1]];
+return{o,have,gap,parts,total:parts.reduce((a,[_,v,w])=>a+v*w,0)}}
+function weeks(g){return g.reduce((a,k)=>a+MOD[k][1],0)}
+function ringSvg(v,c){const r=26,C=2*Math.PI*r;return`<svg class="ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}" stroke="var(--line)"/><circle cx="32" cy="32" r="${r}" stroke="${c}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-v)}" transform="rotate(-90 32 32)" stroke-linecap="round" style="transition:stroke-dashoffset 1s"/><text x="32" y="37" text-anchor="middle">${Math.round(v*100)}</text></svg>`}
+function run(jump=true){P=read();const pk=$$('#personas button').findIndex(b=>b.getAttribute('aria-pressed')==='true');if(pk>=0&&JSON.stringify({...PERS[pk],k:''})===JSON.stringify(P))P.k=PERS[pk].k;
+store.set('cei-profile',P);M=OCC.map(o=>score(o,P)).sort((a,b)=>b.total-a.total).slice(0,5);pick=0;renderMatches();renderPath();resetChat();if(jump)tab('v2')}
+function renderMatches(){$('#mlist').innerHTML=M.map((m,i)=>`<button class="match" data-i="${i}" aria-pressed="${i===pick}">${ringSvg(m.total,i===0?'var(--red)':'var(--blue)')}<div><h3>${esc(m.o.t)}</h3><p>${m.gap.length?`${m.gap.length} skill${m.gap.length>1?'s':''} to build · about ${weeks(m.gap)} weeks`:'Ready to apply now'}${m.o.rem?' · remote-friendly':''}</p></div><span class="note">${m.o.reg.includes(P.reg)?'Demand in '+esc(P.reg):''}</span></button>`).join('');renderWhy()}
+$('#mlist').onclick=e=>{const b=e.target.closest('.match');if(!b)return;pick=+b.dataset.i;$$('#mlist .match').forEach((x,i)=>x.setAttribute('aria-pressed',i===pick));renderWhy();renderPath();resetChat()};
+function renderWhy(){const m=M[pick];$('#wtitle').textContent='Why: '+m.o.t;
+$('#why').innerHTML=m.parts.map(([k,v,w])=>`<div class="bar"><span>${k} <small>(${Math.round(w*100)}%)</small></span><div class="t"><div class="f" style="width:${v*100}%"></div></div><b>${Math.round(v*100)}</b></div>`).join('');
+$('#wgaps').innerHTML=m.have.map(k=>`<span class="gap have">✓ ${SK[k]}</span>`).join('')+m.gap.map(k=>`<span class="gap">+ ${SK[k]}</span>`).join('');
+$('#wdemand').textContent=m.o.d}
+function renderPath(){const m=M[pick],g=m.gap,w=Math.max(weeks(g),1),ap=P.mon>=12||P.edu<=1?6:3;
+$('#ptitle').textContent=m.o.t;
+const pal=['#0039a6','#2d63c8','#5b8cff','#7aa2ff','#9db9ff','#4466aa'];
+$('#wkbar').innerHTML=(g.length?g.map((k,i)=>`<div style="flex-grow:${MOD[k][1]};background:${pal[i%pal.length]}" title="${MOD[k][0]}">${MOD[k][1]}w</div>`).join(''):'<div style="flex-grow:1;background:var(--ok)">No training needed</div>')+`<div style="flex-grow:${ap*4.3};background:var(--red)">Paid apprenticeship · ${ap} months</div>`;
+$('#wknote').textContent=`About ${g.length?w:0} weeks of training, then ${ap} months of paid work. Blue blocks are modules; red is the apprenticeship.`;
+const steps=[['Conversational assessment','Week 0 · Spanish-language interview with the agent, skills verified against your evidence',1],
+...g.map(k=>[MOD[k][0],`${MOD[k][1]} week${MOD[k][1]>1?'s':''} · ${MOD[k][2]} · difficulty adapts as you go`,0]),
+['Verified assessment','ChileValora certification where a profile exists; a human assessor signs off',1],
+['Employer introduction','Only verified vacancies; you approve every application the agent prepares',0],
+[`Paid apprenticeship, ${ap} months`,'SENCE mechanism; AI tutor during work, supervisor verifies competencies; subsidy tied to added hiring',1],
+['Retention check','At 6 and 12 months: still employed, formal contract, real earnings',0]];
+$('#tl').innerHTML=steps.map(([b,s,k])=>`<li class="${k?'k':''}"><b>${esc(b)}</b><span>${esc(s)}</span></li>`).join('');
+const sup=[['OMIL municipal employment office','Your local office links BNE, SENCE and benefits and assigns a person to your case.']];
+if(P.mon>=12)sup.push(['Early human counsellor','Out of work 12+ months: flagged for priority follow-up by a counsellor. The flag adds help; it never removes it.']);
+sup.push(['Subsidio Unificado al Empleo','From 1 Oct 2026 it replaced the youth and women\'s wage subsidies. Ask the OMIL whether you qualify'+(P.age<=24?'; under-25 hires are a priority group in the plan.':'.')]);
+if(P.formal)sup.push(['Unemployment insurance (AFC)','Your last job was formal, so you may draw on your individual account or the Fondo de Cesantía Solidario.']);
+if(P.care)sup.push(['Care support','Filter for part-time or remote roles. Employers with 20+ women must fund sala cuna (Art. 203 Labour Code).']);
+if(!P.dev)sup.push(['No device at home','Use the WhatsApp or phone channel, or the OMIL public access point. Remote roles are ranked lower for you until that changes.']);
+$('#sup').innerHTML=sup.map(([b,s])=>`<div><b>${esc(b)}</b>${esc(s)}</div>`).join('')}
+$('#go').onclick=()=>run(true);
+$('#toPath').onclick=()=>tab('v3');
+function tab(id){$$('#steps button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===id));$$('.view').forEach(v=>v.classList.toggle('on',v.id===id))}
+$('#steps').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.v)};
+
+/* ---------- Coach ---------- */
+let sample=null,lang='es',hist=[],busy=false,ctl=null;
+const st=$('#aist');
+function setSt(live,txt){st.className='status'+(live?' live':'');st.lastElementChild.textContent=txt}
+setSt(false,'AI coach: offline demo');
+$('#cnote').textContent='Offline demo: replies are scripted until this page is allowed to ask Claude.';
+(async()=>{try{const s=await window.claude?.use?.('sample');if(s){sample=s;setSt(true,'AI coach: live');$('#cnote').textContent='Live: replies come from Claude. The first request asks your permission.'}}catch(e){}})();
+$('#lEs').onclick=()=>{lang='es';$('#lEs').setAttribute('aria-pressed',true);$('#lEn').setAttribute('aria-pressed',false)};
+$('#lEn').onclick=()=>{lang='en';$('#lEn').setAttribute('aria-pressed',true);$('#lEs').setAttribute('aria-pressed',false)};
+function addMsg(r,t){const d=document.createElement('div');d.className='msg '+r;d.textContent=t;$('#chat').appendChild(d);$('#chat').scrollTop=1e6;return d}
+function resetChat(){hist=[];$('#chat').innerHTML='';const m=M[pick];if(m)addMsg('a',lang==='es'?`Hola. Trabajemos tu postulación a ${m.o.t}. Elige una opción arriba o escríbeme.`:`Hi. Let's work on your application for ${m.o.t}. Pick an option above or write to me.`)}
+function context(){const m=M[pick];return`You are the coach inside "Chile Emplea IA", a prototype of Chile's public employment service (BNE, with municipal OMIL offices and SENCE training). Reply in ${lang==='es'?'Chilean Spanish':'English'}. Keep replies under 160 words, warm and concrete. Never invent vacancies, employers, wages, deadlines or programme eligibility rules; for rules, tell the person to confirm at their OMIL. Do not ask about gender, nationality or health.
+Job seeker: age ${P.age}, region ${P.reg}, education level ${['primary/incomplete secondary','secondary (scientific-humanist)','secondary (technical-professional)','technical higher education','university'][P.edu]}, ${P.mon} months looking, skills: ${P.sk.map(k=>SK[k]).join(', ')||'none listed'}${P.care?', has caring responsibilities':''}${P.rem?', needs remote or part-time work':''}.
+Selected occupation: ${m.o.t}. Skills already held: ${m.have.map(k=>SK[k]).join(', ')||'none'}. Skills to build: ${m.gap.map(k=>SK[k]+' ('+MOD[k][0]+', '+MOD[k][1]+' weeks)').join('; ')||'none'}. Demand note: ${m.o.d}`}
+const TASK={interview:'Run a mock interview for this occupation. Ask exactly one question now and wait for the answer; after each answer give one specific improvement, then ask the next question.',gaps:'Explain in plain words what each missing skill means on the job, why the employer cares, and the first thing to do this week for each.',cv:'Draft a three-sentence CV summary using only the skills and facts given, then list two achievements the person should add from their own experience.'};
+const OFF={interview:m=>lang==='es'?`(Demo sin conexión) Primera pregunta para ${m.o.t}: cuéntame de una vez en que tuviste que organizar tareas con un plazo ajustado. ¿Qué hiciste primero?`:`(Offline demo) First question for ${m.o.t}: tell me about a time you organised work against a tight deadline. What did you do first?`,
+gaps:m=>(lang==='es'?'(Demo sin conexión) Brechas a cerrar:\n':'(Offline demo) Gaps to close:\n')+(m.gap.map(k=>`• ${SK[k]}: ${MOD[k][0]}, ${MOD[k][1]} ${lang==='es'?'semanas':'weeks'} (${MOD[k][2]})`).join('\n')||(lang==='es'?'Ninguna. Puedes postular ya.':'None. You can apply now.')),
+cv:m=>lang==='es'?`(Demo sin conexión) Persona de ${P.reg} con ${m.have.map(k=>SK[k].toLowerCase()).join(', ')||'ganas de aprender'}, en formación para ${m.o.t.toLowerCase()}. Agrega dos logros concretos de tu experiencia.`:`(Offline demo) Job seeker from ${P.reg} with ${m.have.map(k=>SK[k].toLowerCase()).join(', ')||'a strong will to learn'}, training toward ${m.o.t.toLowerCase()}. Add two concrete achievements from your own experience.`};
+async function ask(text,label){if(busy||!M.length)return;const m=M[pick];addMsg('u',label||text);
+if(!sample){addMsg('a',text in TASK?OFF[text](m):(lang==='es'?'(Demo sin conexión) Gracias. En la versión en vivo, el coach responde a tu mensaje con Claude.':'(Offline demo) Thanks. In the live version the coach answers your message with Claude.'));return}
+const content=text in TASK?context()+'\n\nTask: '+TASK[text]:text;
+if(!hist.length&&!(text in TASK))hist.push({role:'user',content:context()+'\n\nThe job seeker says: '+text});else hist.push({role:'user',content});
+busy=true;$('#csend').disabled=true;const d=addMsg('a','…');ctl=new AbortController();
+try{const r=await sample(hist,{cache:false,signal:ctl.signal,modelTier:'quick',onText:({text})=>{d.textContent=text;$('#chat').scrollTop=1e6}});d.textContent=r.text;hist.push({role:'assistant',content:r.text})}
+catch(e){hist.pop();d.textContent=e&&e.code==='not_granted'?'The coach was not allowed to run here. Switching to the offline demo.':(e&&e.code==='rate_limited'?'Too many requests just now. Wait a minute and try again.':'The coach could not answer. Try again.');if(e&&e.code==='not_granted'){sample=null;setSt(false,'AI coach: offline demo')}}
+busy=false;$('#csend').disabled=false}
+$('#cq').onclick=e=>{const b=e.target.closest('button');if(b){hist=[];ask(b.dataset.q,b.textContent)}};
+$('#cform').onsubmit=e=>{e.preventDefault();const v=$('#cmsg').value.trim();if(!v)return;$('#cmsg').value='';ask(v)};
+
+fill(P);run(false);
+
+/* ---------- SME ---------- */
+const FN=[['Sales','AI assistants and demand forecasting','Higher sales and expansion'],['Marketing','Multilingual campaigns and analysis','New domestic and overseas customers'],['Inventory','Intelligent stock management','Lower waste and better margins'],['Accounting','Assisted bookkeeping and invoicing','Easier formal operations'],['Customer service','AI-assisted human support','More customers served'],['Logistics','Routing and shipment optimisation','Increased delivery capacity'],['Procurement','Supplier intelligence','Lower costs and reliable supply'],['Product development','Market research and design assistance','New products and services']];
+const AD=[['Small firms',6.8],['Medium firms',12.8],['Large firms',27.6]];
+let fnSel=store.get('cei-fn',[0,3,4]);
+$('#sFn').innerHTML=FN.map((f,i)=>`<button type="button" data-i="${i}" aria-pressed="${fnSel.includes(i)}">${f[0]}</button>`).join('');
+function sme(){const s=+$('#sSize').value;$('#adopt').innerHTML=AD.map(([k,v],i)=>`<div class="bar"><span>${k}</span><div class="t"><div class="f${i===s?' r':''}" style="width:${v/30*100}%"></div></div><b>${v}%</b></div>`).join('');
+const chosen=fnSel.map(i=>FN[i]);
+$('#sOut').innerHTML=(chosen.length?chosen.map(f=>`<div><b>${f[0]}: ${f[1]}</b>Jobs come from: ${f[2].toLowerCase()}.</div>`).join(''):'<div>Pick at least one business function.</div>')+
+`<div style="background:var(--deep);color:#fff"><b>Voucher terms in this prototype</b>Co-funded software, staff training and a young AI implementation associate. Paid against sustained formal hiring, sales and wages${s===0?'. Small firms first: they lost the most formal jobs':''}.</div>`;store.set('cei-fn',fnSel)}
+$('#sFn').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;fnSel=fnSel.includes(i)?fnSel.filter(x=>x!==i):[...fnSel,i];b.setAttribute('aria-pressed',fnSel.includes(i));sme()};
+$('#sSize').onchange=sme;sme();
+
+/* ---------- Simulator ---------- */
+const LF=10387288,U=1036291,POP=19859921,GDP=357.37e9;
+const SC=[['Conservative',25000],['Moderate',50000],['Ambitious',100000]];
+$('#scen').innerHTML=SC.map(([k],i)=>`<button data-i="${i}" aria-pressed="${i===2}">${k}</button>`).join('');
+const sim=store.get('cei-sim',{j:100000,d:0,w:0,v:25000,sh:10,g:5});
+const ids={j:'sJobs',d:'sDisp',w:'sDead',v:'sVa',sh:'sShare',g:'sGain'};
+Object.entries(ids).forEach(([k,id])=>{$('#'+id).value=sim[k];$('#'+id).oninput=()=>{sim[k]=+$('#'+id).value;calc()}});
+$('#scen').onclick=e=>{const b=e.target.closest('button');if(!b)return;Object.assign(sim,{j:SC[+b.dataset.i][1],d:0,w:0,v:25000});Object.entries(ids).forEach(([k,id])=>$('#'+id).value=sim[k]);calc()};
+const money=v=>v>=1e9?'$'+(v/1e9).toFixed(2)+'B':'$'+Math.round(v/1e6)+'M';
+const gl=v=>(v-7)/(10.5-7)*100;
+function calc(){const net=sim.j*(1-sim.d/100)*(1-sim.w/100),rate=(U-net)/LF*100,add=net*sim.v;
+$('#oJobs').textContent=fmt(sim.j);$('#oDisp').textContent=sim.d+'%';$('#oDead').textContent=sim.w+'%';$('#oVa').textContent='$'+fmt(sim.v);$('#oShare').textContent=sim.sh+'%';$('#oGain').textContent=sim.g+'%';
+$('#rNet').textContent=fmt(net);$('#rRate').textContent=rate.toFixed(2)+'%';$('#rGdp').textContent=money(add);$('#rPc').textContent='+$'+Math.round(add/POP);
+$$('#scen button').forEach((b,i)=>b.setAttribute('aria-pressed',sim.j===SC[i][1]&&!sim.d&&!sim.w&&sim.v===25000));
+$('#gauge').innerHTML=`<div class="tr"></div><div class="nb" style="left:${gl(8.2)}%;width:${gl(8.8)-gl(8.2)}%"></div><div class="pin n" style="left:${gl(10)}%"><b>Now 10.0%</b></div><div class="pin" style="left:${Math.max(0,gl(rate))}%"><b>${rate.toFixed(2)}%</b></div>`;
+const pg=GDP*sim.sh/100*sim.g/100;$('#rProd').textContent=`${(sim.sh*sim.g/100).toFixed(2)}% of GDP: ${money(pg)} a year, about $${Math.round(pg/POP)} per person.`;
+store.set('cei-sim',sim)}
+calc();
+const EV=[['+0.6%','Employment within 6 months','Sweden, 1.9M job seekers, ML vacancy recommender; larger for dropouts','Randomised'],['+2%','Job-finding among women','France, La Bonne Boîte, 1.2M job seekers','Randomised'],['+44%','Interviews','Scotland, automated occupational advice; long-term unemployed +3–5 pp','Randomised'],['+8 pp','Formal employment after 6 months','Talento Digital para Chile, preselection for training','Impact evaluation'],['~+15%','Productivity of support agents','5,172 agents with generative AI help; biggest gains for novices (QJE 2025)','Natural experiment'],['0','Net gain at full rollout','Denmark, 92,000 recipients: early gains offset by displacement','Randomised'],['+31%','AI-matched placements in 2023','Korea Work24: 75,546 placements','Counts only, no comparison',1]];
+$('#ev').innerHTML=EV.map(([b,s,d,q,w])=>`<div class="${w?'weak':''}"><b>${b}</b><span style="color:var(--ink);font-weight:500">${s}</span><span>${d}</span><em>${q}</em></div>`).join('');
+
+/* ---------- Plan ---------- */
+const ROAD=[['Research and infrastructure','0–6 months','Coordination team, integrated datasets, priority occupations and regions, governance, employers and trainers recruited.'],['Pilot','6–12 months','Career agent live; 10,000 young people; apprenticeship employers; SME vouchers tested against existing services.'],['Regional expansion','12–24 months','Scale what worked; vocational AI centres; industry tools; graduates linked to overseas employers.'],['National scale','24–36 months','Evidence-backed programmes nationwide; forecasting integrated; formal jobs and earnings tracked.'],['Sustainable growth','2029–2030','Service exports, domestic IP, lifelong retraining, diversification beyond copper.']];
+$('#road').innerHTML=ROAD.map(([b,t,p])=>`<div><time>${t}</time><b>${b}</b><p>${p}</p></div>`).join('');
+$('#arms').innerHTML=['Existing employment services (control)','Existing services plus AI job matching','AI matching plus personalised training','AI matching, training and paid apprenticeships','AI adoption incentives, measured on employer hiring'].map((a,i)=>`<li class="${i===3?'k':''}"><b>${a}</b>${i===0?'<span>Randomised by commune; measure net additional jobs, not just placements</span>':''}</li>`).join('');
+const KP=[['Unemployment','%',10.0,8.5,7.5],['Youth (15–24) unemployment','%',25.4,20,17],['Female participation','%',53.8,56,58],['NEET, 18–24','%',19,16,14],['Informality','%',27.0,25,23],['Long-term unemployed share','%',18.7,14,12],['Firms using AI','%',13.5,25,35],['R&D, share of GDP','%',0.39,0.6,0.8]];
+$('#kpit').innerHTML=KP.map(([k,u,b,t1,t2])=>{const mx=Math.max(b,t2)*1.18,p=v=>v/mx*100,a=Math.min(b,t2),z=Math.max(b,t2);return`<div class="kp"><span>${k}</span><div class="ln"><div class="seg2" style="left:${p(a)}%;width:${p(z)-p(a)}%"></div><i class="d b" style="left:${p(b)}%"><span>${b}${u}</span></i><i class="d t1" style="left:${p(t1)}%"></i><i class="d t2" style="left:${p(t2)}%"><span>${t2}${u}</span></i></div></div>`}).join('');
+$('#nonai').innerHTML=[['Labour-cost pacing','Targeted, temporary employer-cost relief for under-25s, long-term unemployed and women returning; link real minimum-wage rises to a productivity review.'],['Universal sala cuna','Replace Art. 203 so hiring women is not taxed; aim participation 53.8% → 58–60%.'],['Faster permitting','CNEP recommendations; 309 permits on investment projects.'],['Public investment executed','Labour-intensive maintenance and housing works already budgeted.'],['Foundational skills','53% of adults at Level 1 or below in literacy vs 26% in the OECD.'],['Diversification','Data, engineering and mining-services exports; non-mining TFP above 1% a year.']].map(([b,s])=>`<div><b>${b}</b>${s}</div>`).join('');
+
+/* ---------- Architecture ---------- */
+const ARCH=[['Channels',[['Web app','Next.js, TypeScript'],['Mobile','React Native'],['WhatsApp and phone','For low connectivity'],['OMIL counsellor console','Human review and appeals']]],
+['Services',[['Career agent','LLM with RAG over verified data'],['Job recommender','Skills-based ranking'],['Skills-gap engine','Knowledge graph and embeddings'],['Forecasting observatory','Time series, gradient boosting'],['Programme evaluation','Causal inference']]],
+['Data and models',[['PostgreSQL + pgvector','Profiles, vacancies, embeddings'],['Pipelines','Airflow or Prefect'],['ML','scikit-learn, LightGBM'],['Analytics','Metabase or Superset'],['Monitoring','OpenTelemetry, Grafana']]],
+['Sources',[['INE ENE','Employment survey'],['BNE vacancies','Verified employers'],['Banco Central IALI','Online job ads index'],['ENADEL','Labour demand'],['SENCE, ChileValora','Training and certification'],['AFC records','Privacy-protected']]]];
+$('#arch').innerHTML=ARCH.map(([l,it],i)=>(i?'<div class="flowarrow">▲</div>':'')+`<div class="layer"><b>${l}</b><div>${it.map(([a,b])=>`<span class="chip">${a}<small class="note">${b}</small></span>`).join('')}</div></div>`).join('');
+
+/* ---------- Risks, disagreements, sources ---------- */
+const RK=[['AI replaces more jobs than it creates','Reward worker augmentation and net hiring'],['Recruitment discrimination','Independent fairness audits, appeals and human review'],['Wrong career advice','Ground recommendations in verified data'],['Low-quality courses','Fund on skills and employment outcomes'],['Fake vacancies and scams','Employer verification and fraud detection'],['Personal data misuse','Data minimisation, access controls, encryption'],['Rural digital exclusion','Offline support, public access centres, connectivity'],['Subsidy abuse','Verify additional hiring and post-subsidy retention'],['Dependence on foreign AI providers','Local research (Latam-GPT, CENIA) and interoperable infrastructure'],['Gains go only to companies','Track wage growth and worker participation'],['Profiling misdirects caseworkers','Clear rules on use; predictions never ration help (Fribourg trial)']];
+$('#risks').innerHTML=RK.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+const DG=[['2026 GDP growth','Banco Central 0.25–0.75% (Sep); IMF 0.6% (Oct WEO); OECD −0.6% (4 Dec). The page quotes the range.'],['2025 GDP growth','2.6% (OECD, markdown report) vs about 2.5% (World Bank, review).'],['Regional rates','La Araucanía 10.1% and Atacama 9.5% (Jun–Aug) vs 9.4% and 9.1% (Aug–Oct); Metropolitana 9.8% vs 10.5%. Same series, different quarters: use the period toggle on the map.'],['Youth unemployment','25.4% (Aug–Oct, INE-derived secondary series) vs 24.4% (Jul–Sep, corroborated by SOFOFA). Young men 23.7% vs 22.4% for those quarters.'],['Broad underutilisation (SU3)','17.4% (Jan–Mar) vs 17.6% (Aug–Oct).'],['R&D spending','0.39% of GDP total (ILIA) vs business R&D about 0.3% (OECD). Different measures.'],['Search duration','8.6 months average for all unemployed vs 5.2 months for youth.'],['OECD average unemployment','5.0% official (Aug 2026) vs 5.9% in one press compilation. The page uses 5.0%.']];
+$('#disag').innerHTML=DG.map(([a,b])=>`<div><b style="font-weight:600">${a}</b><span>${b}</span></div>`).join('');
+const SRC=[['INE, ENE Bulletin No. 337 (27 Nov 2026)','https://www.ine.gob.cl/docs/default-source/ocupacion-y-desocupacion/boletines/2026/nacional/ene-nacional-337.pdf'],['Banco Central, IPoM Sep 2026, Box I.2','https://www.bcentral.cl/documents/33528/8621177/Recuadro%20I.2%20IPoM%20Septiembre%202026.pdf/4589ee24-2da8-7508-bb56-cc80dd978ec6'],['OECD Economic Outlook Dec 2026: Chile','https://www.oecd.org/en/publications/oecd-economic-outlook-volume-2026-issue-2_7d1b78b8-en/full-report/chile_f1142756.html'],['SOFOFA, Radiografía Laboral Jul–Sep 2026','https://www.sofofa.cl/wp-content/uploads/2026/11/Radiografia-Laboral-julio-septiembre-2026-1.pdf'],['OCEC UDP via Emol, unemployed profile Nov 2026','https://www.emol.com/noticias/Economia/2026/11/28/1218436/los-desempleados-chile.html'],['ProgramBI, youth series','https://www.programbi.com/datos/desempleo/jovenes'],['OECD Education at a Glance 2026: Chile','https://www.oecd.org/en/publications/education-at-a-glance-2026_c0e523a9-en/chile_108468b4-en.html'],['OECD Survey of Adult Skills 2023: Chile','https://www.oecd.org/en/publications/2024/12/survey-of-adults-skills-2023-country-notes_df7b4a60/chile_043083fb.html'],['ENADEL 2024','https://www.subtrab.gob.cl/wp-content/uploads/2025/05/Informe-de-Resultados-ENADEL-2024.pdf'],['ILIA 2026 (ECLAC, CENIA)','https://www.cepal.org/es/publicaciones/90413-indice-latinoamericano-inteligencia-artificial-ilia-2026'],['IMF Chile 2024 Article IV, AI exposure','https://www.elibrary.imf.org/view/journals/002/2025/037/article-A001-en.xml'],['World Bank–ILO, Generative AI and jobs in LAC','https://www.worldbank.org/en/topic/poverty/publication/generative-ai-and-jobs-in-lac'],['Le Barbanchon, Hensvik, Rathelot (2023), Sweden','https://www.povertyactionlab.org/sites/default/files/research-paper/WP4642_How-can-AI-improve-search-and-matching-in-Sweden_Rathelot-et-al_July2023.pdf'],['Behaghel et al., Banque de France WP 900','https://www.banque-france.fr/en/publications-and-statistics/publications/encouraging-and-directing-job-search-direct-and-spillover-effects-large-scale-experiment'],['Altmann et al. (2023), Denmark','http://www.robertmahlstedt.com/media/files/agms_search_advice.pdf'],['Belot, Kircher, Muller, IZA DP 15452','https://www.econstor.eu/bitstream/10419/263668/1/dp15452.pdf'],['Brynjolfsson, Li, Raymond, QJE 2025','https://doi.org/10.1093/qje/qjae044'],['OECD, Talento Digital para Chile','https://www.oecd.org/en/publications/sme-technology-adoption-in-the-united-kingdom_cecfb794-en/talento-digital-para-chile-digital-talent-for-chile_fd709ceb-en.html'],['Fribourg caseworker field experiment','https://jkortner.github.io/documents/AlgoBeliefs.pdf'],['SENCE, OMIL offices','https://sence.gob.cl/personas/omil'],['Law 21.719 (BCN)','https://www.bcn.cl/leychile/Navegar/imprimir?idNorma=1209272&idParte=10527471&idVersion=2026-12-01'],['World Bank, Chile indicators','https://data.worldbank.org/country/chile']];
+$('#srcs').innerHTML=SRC.map(([t,u])=>`<li>${u.startsWith('https://')?`<a href="${u}">${t}</a>`:`${t} <small>(${u})</small>`}</li>`).join('');
+
+/* ---------- nav highlight ---------- */
+const nio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){$$('#nav a').forEach(a=>{const on=a.getAttribute('href')==='#'+e.target.id;a.classList.toggle('on',on);if(on){const n=$('#nav');n.scrollTo({left:a.offsetLeft-n.clientWidth/2+a.clientWidth/2,behavior:RM?'auto':'smooth'})}})}}),{rootMargin:'-40% 0px -55% 0px'});
+$$('header[id],section[id]').forEach(s=>nio.observe(s));
+}
+</script>
+</body>
+</html>
