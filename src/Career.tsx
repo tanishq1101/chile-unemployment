@@ -690,7 +690,7 @@ function Coach({
             )
           : target && task !== 'cv' && task !== 'application'
             ? t(
-                'Choose one requirement below. Describe a real situation, your actions and a measurable outcome. |Elige un requisito. Describe una situación real, tus acciones y un resultado medible. ',
+                'Choose one requirement below. Describe a real situation, what you did and what happened. |Elige un requisito. Describe una situación real, qué hiciste y qué pasó. ',
               ) + target.description.slice(0, 350)
             : task === 'application'
               ? t(
@@ -726,7 +726,7 @@ function Coach({
                         ' What would you do first and why?| ¿Qué harías primero y por qué?',
                       )
                     : t(
-                        'In guided mode, use the practice prompts above. For your next answer, describe the situation, your action and a measurable result.|En modo guiado usa las opciones de arriba. En tu próxima respuesta describe la situación, tu acción y un resultado medible.',
+                        'In guided mode, use the practice prompts above. For your next answer, describe the situation, what you did and what happened.|En modo guiado usa las opciones de arriba. En tu próxima respuesta describe la situación, qué hiciste y qué pasó.',
                       );
     log([...history, { q, a: reply || guide, ai: !!reply }]);
   }

@@ -96,6 +96,14 @@ test('Do not show model-generated critique on the first interview question', () 
   assert.equal(cleanOutput('interview', 'Good response.'), '');
   assert.equal(cleanOutput('cv', 'I have 12 years of experience.'), '');
 });
+test('Interview feedback uses reported details and omits placeholder metrics', () => {
+  const answer = 'I learned Excel and kept a product list. How can I improve my answer?';
+  const prompt = promptFor('chat', false, 'First job', 'Excel', '', '', answer, []);
+  assert.ok(prompt.includes(answer));
+  assert.match(prompt, /detail they actually provided/);
+  assert.match(prompt, /did not report a number or measured result, leave it out/);
+  assert.match(prompt, /Do not suggest placeholder metrics/);
+});
 test('Pasted vacancies stay separate from CV and interview instructions', () => {
   const q = 'Vacante · customer service, attach a CV';
   assert.equal(intent(q), 'application');

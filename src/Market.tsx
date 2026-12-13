@@ -70,10 +70,6 @@ function Districts() {
   const rate = (i: number) => rates[period][i];
   const show = (n: number | null) =>
     n === null ? t('No data|Sin datos') : num(n, 1) + '%';
-  const periodChange = (i: number) => {
-    periodSet(i);
-    if (!rates[i][region]) select(i === 1 ? 3 : 9);
-  };
   return (
     <div className="card mapCard stack">
       <div className="between">
@@ -82,7 +78,7 @@ function Districts() {
           {periods.map((n, i) => (
             <button
               key={i}
-              onClick={() => periodChange(i)}
+              onClick={() => periodSet(i)}
               aria-pressed={i === period}
             >
               {t(n)}
