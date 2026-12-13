@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import rings from './chile.json';
 import { impact, regions } from './model.ts';
-import { eneRelease, eneRegional, eneTrend, eneSectorDeclines } from './ine.ts';
+import { eneRelease, eneRegional, eneTrend } from './ine.ts';
 import { es, Export, External, Intro, num, t } from './ui';
 const centres = [
   [18.5, 69.7],
@@ -312,7 +312,11 @@ function Districts() {
     </div>
   );
 }
-const series = [eneTrend.women, eneTrend.national, eneTrend.men];
+const series: (number | null)[][] = [
+  eneTrend.women,
+  eneTrend.national,
+  eneTrend.men,
+];
 const lastPeriod = eneTrend.national.length - 1;
 const labels = ['Women|Mujeres', 'National|Nacional', 'Men|Hombres'];
 const colors = ['#c83945', '#112542', '#1455de'];
@@ -330,7 +334,28 @@ function quarter(i: number) {
 function Trend() {
   const [idx, set] = useState(lastPeriod);
   const step = 480 / lastPeriod;
-  const y = (n: number) => 20 + (11 - n) * 48;
+  const values = series.flat().filter((n): n is number => n !== null);
+  const low = Math.floor(Math.min(...values));
+  const high = Math.max(low + 1, Math.ceil(Math.max(...values)));
+  const interval = Math.ceil((high - low) / 4);
+  const top = low + interval * 4;
+  const ticks = Array.from({ length: 5 }, (_, i) => low + i * interval);
+  const y = (n: number) => 20 + ((top - n) / (top - low)) * 192;
+  const valueLabel = (value: number | null) =>
+    value === null ? t('No data|Sin datos') : num(value, 1) + '%';
+  // Each gap starts a new segment. Do not imply a value for an unverified month.
+  function line(values: (number | null)[]) {
+    return values
+      .map((value, i) =>
+        value === null
+          ? ''
+          : (i === 0 || values[i - 1] === null ? 'M' : 'L') +
+            (44 + i * step) +
+            ' ' +
+            y(value),
+      )
+      .join(' ');
+  }
   return (
     <div className="card stack">
       <h2>
@@ -339,7 +364,7 @@ function Trend() {
       <div className="row">
         {labels.map((s, i) => (
           <b key={i} style={{ color: colors[i] }}>
-            {t(s)} {num(series[i][idx], 1)}%
+            {t(s)} {valueLabel(series[i][idx])}
           </b>
         ))}
       </div>
@@ -369,7 +394,7 @@ function Trend() {
           );
         }}
       >
-        {[7, 8, 9, 10, 11].map((v) => (
+        {ticks.map((v) => (
           <g key={v}>
             <text x="3" y={y(v) + 5} fill="#506177">
               {v}%
@@ -382,25 +407,28 @@ function Trend() {
           stroke="#a1b2cd"
           strokeDasharray="4 3"
         />
-        {series.map((arr, i) => (
-          <g key={i}>
-            <polyline
-              fill="none"
-              stroke={colors[i]}
-              strokeLinejoin="round"
-              style={{ strokeWidth: 3 }}
-              points={arr
-                .map((v, k) => [44 + k * step, y(v)].join(','))
-                .join(' ')}
-            />
-            <circle
-              cx={44 + idx * step}
-              cy={y(arr[idx])}
-              fill={colors[i]}
-              r={5}
-            />
-          </g>
-        ))}
+        {series.map((arr, i) => {
+          const point = arr[idx];
+          return (
+            <g key={i}>
+              <path
+                fill="none"
+                stroke={colors[i]}
+                strokeWidth={3}
+                strokeLinejoin="round"
+                d={line(arr)}
+              />
+              {point !== null && (
+                <circle
+                  cx={44 + idx * step}
+                  cy={y(point)}
+                  fill={colors[i]}
+                  r={5}
+                />
+              )}
+            </g>
+          );
+        })}
         <text x={44} y={239}>
           {quarter(0)}
         </text>
@@ -430,7 +458,8 @@ function NationalOverview() {
     dateStyle: 'long',
     timeZone: 'UTC',
   }).format(new Date(published));
-  const pp = (value: number) => (value > 0 ? '+' : '') + num(value, 1) + ' pp';
+  const signed = (value: number) => (value > 0 ? '+' : '') + num(value, 1);
+  const pp = (value: number) => signed(value) + ' pp';
   const stats = [
     [
       Users,
@@ -441,8 +470,9 @@ function NationalOverview() {
     [
       BriefcaseBusiness,
       'People unemployed|Personas desocupadas',
-      num(national.unemployed),
-      '+' + num(national.unemployedChangePercent, 1) + '%',
+      t('About |Cerca de ') +
+        num(Math.round(national.unemployed / 1000) * 1000),
+      signed(national.unemployedChangePercent) + '%',
     ],
     [
       ChartNoAxesCombined,
@@ -468,11 +498,16 @@ function NationalOverview() {
           {t('INE bulletin|Boletín INE')} {bulletinNumber}
         </External>
       </div>
-      <p className="small eneSource">
+      <p className="small">
         {t(
           'INE National Employment Survey (ENE) · Published |Encuesta Nacional de Empleo (ENE) del INE · Publicado el ',
         )}
         <time dateTime={published}>{date}</time>.
+      </p>
+      <p className="small eneSource">
+        {t(
+          'The dashboard checks INE daily and keeps the last verified release if a check fails. Annual changes use published estimates.|El panel consulta al INE a diario y conserva la última publicación verificada si falla la actualización. Las variaciones anuales usan estimaciones publicadas.',
+        )}
       </p>
       <div className="metrics">
         {stats.map(([Icon, label, value, change], i) => (
@@ -519,49 +554,19 @@ export function Market() {
             </div>
             <div className="between">
               <dt>
-                {t(
-                  'Annual change in employment rate|Variación anual de la tasa de ocupación',
-                )}
+                {t('Unemployment among women|Desocupación de las mujeres')}
               </dt>
               <dd>
-                <b>{num(national.employmentChangePp, 1)} pp</b>
+                <b>{num(eneTrend.women[lastPeriod], 1)}%</b>
               </dd>
             </div>
             <div className="between">
-              <dt>
-                {t(
-                  'Seasonally adjusted unemployment|Desocupación ajustada por estacionalidad',
-                )}
-              </dt>
+              <dt>{t('Unemployment among men|Desocupación de los hombres')}</dt>
               <dd>
-                <b>{num(national.seasonallyAdjustedUnemploymentRate, 1)}%</b>
+                <b>{num(eneTrend.men[lastPeriod], 1)}%</b>
               </dd>
             </div>
           </dl>
-          <h3>
-            {t('Employment declines by sector|Caídas de empleo por sector')}
-          </h3>
-          <p>
-            {t(
-              'INE identified these sectors as the main contributors to the year-over-year fall in employment.|El INE identificó estos sectores como los que más incidieron en la caída interanual del empleo.',
-            )}
-          </p>
-          {eneSectorDeclines.map(([label, value]) => (
-            <div key={label}>
-              <div className="between">
-                <span>{t(label)}</span>
-                <b className="red">{num(value, 1)}%</b>
-              </div>
-              <div className="meter">
-                <i
-                  style={{
-                    background: 'var(--red)',
-                    width: Math.abs(value) * 5 + '%',
-                  }}
-                />
-              </div>
-            </div>
-          ))}
         </div>
       </div>
       <div className="row">

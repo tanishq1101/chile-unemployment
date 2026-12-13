@@ -70,7 +70,7 @@ The app is built with React, TypeScript and esbuild. The static build is in dist
 
 | Data | Where it lives | Source |
 | --- | --- | --- |
-| Regional estimates and labour market series | `src/ine.ts` | INE ENE bulletin 337 and Statistical Note 55, published 27 November 2026 for August–October 2026. The release is pinned in the repository. Update the values, periods, source links and release date together when INE publishes the next release. |
+| Regional estimates and labour market series | `src/ine-release.json` | Latest verified release from Chile’s INE National Employment Survey. The dashboard shows the reporting period, publication date and links to the national bulletin and statistical note. |
 | Chile outline | `src/chile.json` | Natural Earth geometry via world-atlas, simplified for the map. |
 | Example profiles and occupations | `src/model.ts` | Illustrative role catalogue and training estimates. |
 | Vacancies and currency rates | `feeds.mjs` | Public Get on Board and Frankfurter feeds fetched at runtime. |
@@ -80,3 +80,11 @@ The app is built with React, TypeScript and esbuild. The static build is in dist
 The project uses the repository root. Vercel runs `npm run build`, serves `dist/` and deploys the functions in `api/`. The hosted coach uses the Vercel runtime OIDC token. Enable OIDC in the Vercel project settings. Do not commit tokens or local environment files.
 
 Pushes to `claude/cool-ritchie-zpiuuu`, the existing production branch, update the [public preview](https://chile-emplea-ia-preview.vercel.app/) through Vercel. Other branches can be used for preview deployments before merging.
+
+### Automatic INE updates
+
+The **Refresh official INE data** GitHub Actions workflow checks the INE employment portal daily at 14:17 UTC. It discovers the national press release and reads the official statistical note. The updater checks dates, editions, the national table and all 16 regional tables. It commits the complete verified release to the default branch so Vercel can deploy it. A download or validation failure leaves the last verified release on the public site.
+
+The statistical note publishes population estimates in thousands. The dashboard rounds the count shown to the nearest thousand and calculates annual changes for new releases from the published estimates. The chart keeps previously verified periods and shows gaps for periods it has not verified.
+
+Run `python3 scripts/update_ine.py --check-only` with curl and Poppler's `pdftotext` to check the public source without editing the data. To retry the scheduled process, run **Refresh official INE data** in the repository’s Actions tab. Its logs show source or validation failures.

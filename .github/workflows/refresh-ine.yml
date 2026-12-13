@@ -1,0 +1,44 @@
+name: Refresh official INE data
+
+on:
+  schedule:
+    # 14:17 UTC, after the usual morning publication time in Santiago.
+    - cron: '17 14 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-official-ine
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.repository == 'tanishq1101/chile-unemployment' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Check updater tests
+        run: python3 -m unittest discover -s tests -p 'test_ine.py'
+      - name: Install PDF text extractor
+        run: |
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends poppler-utils
+          fi
+      - name: Download and validate the official INE release
+        run: python3 scripts/update_ine.py
+      - name: Publish a verified change
+        run: |
+          if git diff --quiet -- src/ine-release.json; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- src/ine-release.json
+          git commit -m 'Refresh verified INE unemployment data'
+          git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"
