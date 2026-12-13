@@ -98,8 +98,18 @@ test('Do not show model-generated critique on the first interview question', () 
 });
 test('Interview feedback uses reported details and omits placeholder metrics', () => {
   const answer = 'I learned Excel and kept a product list. How can I improve my answer?';
-  const prompt = promptFor('chat', false, 'First job', 'Excel', '', '', answer, []);
+  const prompt = promptFor(
+    'chat',
+    false,
+    'First job',
+    'Excel',
+    'CRM',
+    'Resolve a shipment error',
+    answer,
+    [],
+  );
   assert.ok(prompt.includes(answer));
+  assert.doesNotMatch(prompt, /Resolve a shipment error|CRM/);
   assert.match(prompt, /detail they actually provided/);
   assert.match(prompt, /did not report a number or measured result, leave it out/);
   assert.match(prompt, /Do not suggest placeholder metrics/);

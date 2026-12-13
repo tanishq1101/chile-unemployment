@@ -44,13 +44,19 @@ export function promptFor(
 ) {
   const language = spanish ? 'Chilean Spanish' : 'English';
   const fields = ['Role: ' + job, 'Self-reported skills: ' + have];
-  if (kind !== 'cv')
+  // General chat uses the conversation. The sample exercise is not the
+  // applicant's experience and can mislead the model when giving feedback.
+  if (kind !== 'cv' && kind !== 'chat')
     fields.push('Missing skills: ' + missing, 'Scenario: ' + scenario);
   if (kind === 'application')
     fields.push('Unverified listing: ' + q.slice(0, 1400));
   if (kind === 'chat') {
     for (const h of history.slice(-3))
-      fields.push('User: ' + h.q.slice(0, 350), 'Coach: ' + h.a.slice(0, 550));
+      fields.push(
+        'Prior user message: ' + h.q.slice(0, 350),
+        'Prior coach reply (may contain hypothetical examples): ' +
+          h.a.slice(0, 550),
+      );
     fields.push('User: ' + q);
   }
   return [
