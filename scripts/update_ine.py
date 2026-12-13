@@ -69,8 +69,8 @@ def find_release(html):
 
 def release_documents(html, press_url):
     paths = {
-        "bulletin": r"/nacional/ene-nacional-(\d+)\.pdf$",
-        "note": r"/notas-estadisticas/(?:\d{4}/)?nota-estadistica-(\d+)\.pdf$",
+        "bulletin": r"/ene-nacional-(\d+)(?:\.pdf)?$",
+        "note": r"/nota-estadistica-(\d+)(?:\.pdf)?$",
     }
     links = Links(html, press_url).urls
     result = []
@@ -84,6 +84,29 @@ def release_documents(html, press_url):
             raise ValueError(f"Expected one INE {label} link on the national press release")
         result.append(next(iter(candidates.items())))
     return result
+
+
+def locate_documents(previous, published, press_url):
+    current = previous["release"]
+    regional = previous["regional"]
+    if published.isoformat() == current["published"]:
+        return (current["bulletinNumber"], current["bulletinUrl"]), (
+            regional["noteNumber"], regional["noteUrl"]
+        )
+    try:
+        return release_documents(download(press_url, 2_000_000).decode("utf-8"), press_url)
+    except ValueError:
+        # INE announcements occasionally omit the PDF links from the HTML.
+        # The note's edition and release date must still match before publishing.
+        last = date.fromisoformat(current["published"])
+        advance = period_index(published.year, published.month) - period_index(last.year, last.month)
+        if advance < 1:
+            raise
+        number = regional["noteNumber"] + advance
+        base = regional["noteUrl"].split("/notas-estadisticas/")[0]
+        note_url = f"{base}/notas-estadisticas/{published.year}/nota-estadistica-{number}.pdf"
+        print(f"Checking INE note {number} against the announcement date")
+        return (current["bulletinNumber"] + advance, press_url), (number, note_url)
 
 
 def download(url, max_bytes=16_000_000):
@@ -264,7 +287,7 @@ def update(path, *, check_only=False):
     if published.isoformat() == previous["release"]["published"] and previous.get("verifiedNoteSha256"):
         print(f"Already verified: {published}")
         return
-    bulletin, note = release_documents(download(press_url, 2_000_000).decode("utf-8"), press_url)
+    bulletin, note = locate_documents(previous, published, press_url)
     candidate = released_dataset(previous, published, bulletin, note, download(note[1] + ("&" if "?" in note[1] else "?") + "download=1"))
     if candidate == previous or check_only:
         print(f"Validated INE release: {published}")

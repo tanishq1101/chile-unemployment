@@ -495,7 +495,9 @@ function NationalOverview() {
         </h2>
         <span>{t(period)}</span>
         <External href={bulletinUrl}>
-          {t('INE bulletin|Boletín INE')} {bulletinNumber}
+          {bulletinUrl.includes('/noticia/')
+            ? t('INE release|Publicación del INE')
+            : t('INE bulletin|Boletín INE') + ' ' + bulletinNumber}
         </External>
       </div>
       <p className="small">

@@ -68,6 +68,17 @@ class RefreshTest(unittest.TestCase):
                 ine.update(self.path)
         self.assertEqual(self.path.read_bytes(), self.original)
 
+    def test_missing_article_links_fall_back_to_a_dated_official_note(self):
+        with patch.object(ine, "download", return_value=b"<html></html>"):
+            bulletin, note = ine.locate_documents(
+                json.loads(self.original), PUBLISHED, PRESS
+            )
+        self.assertEqual(bulletin, (338, PRESS))
+        self.assertEqual(note[0], 56)
+        self.assertTrue(note[1].endswith('/2026/nota-estadistica-56.pdf'))
+        with self.assertRaisesRegex(ValueError, "Publication dates differ"):
+            ine.parse_note(synthetic_note(), date(2026, 12, 29), 56)
+
     def test_partial_note_keeps_previous_release_byte_for_byte(self):
         with patch.object(ine, "download", side_effect=[PORTAL.encode(), ARTICLE.encode(), b"pdf"]), \
              patch.object(ine, "pdf_text", return_value=synthetic_note(ine.REGIONS[:-1])), \

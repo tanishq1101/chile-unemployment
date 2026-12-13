@@ -2,7 +2,7 @@ import { External, Intro, omil, t } from './ui';
 import { eneRelease, eneRegional } from './ine.ts';
 const sources = [
   [
-    'INE · National ENE bulletin|INE · Boletín ENE nacional',
+    'INE · National ENE release|INE · Publicación nacional de la ENE',
     eneRelease.bulletinUrl,
   ],
   [
