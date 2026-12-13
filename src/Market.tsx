@@ -1,8 +1,16 @@
 import { useRef, useState } from 'react';
-import { ArrowRight, RotateCcw } from 'lucide-react';
+import {
+  ArrowRight,
+  RotateCcw,
+  ChartNoAxesCombined,
+  Users,
+  BriefcaseBusiness,
+  FileClock,
+} from 'lucide-react';
 import rings from './chile.json';
-import { impact, periods, rates, regions } from './model.ts';
-import { es, Export, Intro, num, t } from './ui';
+import { impact, regions } from './model.ts';
+import { eneRelease, eneRegional, eneTrend, eneSectorDeclines } from './ine.ts';
+import { es, Export, External, Intro, num, t } from './ui';
 const centres = [
   [18.5, 69.7],
   [20.2, 69.5],
@@ -40,7 +48,8 @@ const sectors = [
   'Energy, logistics and tourism|Energía, logística y turismo',
 ];
 function Districts() {
-  const [period, periodSet] = useState(0),
+  const { periods, rates } = eneRegional;
+  const [period, periodSet] = useState(periods.length - 1),
     [region, select] = useState(location.hash === '#santiago' ? 6 : 9),
     [angle, rotate] = useState(-0.26);
   const [tilt, tiltTo] = useState(38);
@@ -249,13 +258,6 @@ function Districts() {
           <div aria-live="polite">
             <div className="big">{show(rate(region))}</div>
             <p>{t(periods[period])}</p>
-            {region === 9 && period === 0 && (
-              <small>
-                {t(
-                  'Women 12% · Informal employment 32.2%|Mujeres 12% · Informalidad 32,2%',
-                )}
-              </small>
-            )}
           </div>
           <div>
             <h4>{t('Sectors to explore|Sectores a explorar')}</h4>
@@ -270,6 +272,16 @@ function Districts() {
       <small>
         {t(
           'Column height shows unemployment. Red ≥ 10%, blue below 10%, grey means unavailable. Positions are approximate. Sector ideas are illustrative. Map outline from Natural Earth.|La altura muestra desocupación. Rojo ≥ 10%, azul bajo 10%, gris sin datos. Posiciones aproximadas y sectores ilustrativos. Mapa de Natural Earth.',
+        )}
+      </small>
+      <small>
+        <External href={eneRegional.noteUrl}>
+          {t('INE statistical note|Nota estadística del INE')}{' '}
+          {eneRegional.noteNumber}
+        </External>
+        {' · '}
+        {t(
+          'Regional estimates and confidence intervals|Estimaciones regionales e intervalos de confianza',
         )}
       </small>
       <details>
@@ -289,8 +301,9 @@ function Districts() {
             {regions.map((n, i) => (
               <tr key={n}>
                 <td>{n}</td>
-                <td>{show(rates[0][i])}</td>
-                <td>{show(rates[1][i])}</td>
+                {rates.map((values, j) => (
+                  <td key={periods[j]}>{show(values[i])}</td>
+                ))}
               </tr>
             ))}
           </tbody>
@@ -299,22 +312,24 @@ function Districts() {
     </div>
   );
 }
-const series = [
-  [8.8, 8.8, 8.5, 8.7, 9, 10, 10.5, 10.5, 10.4, 10.3, 10.3, 10.5, 10.7],
-  [8.4, 8.4, 8, 8.3, 8.3, 8.9, 9.1, 9.4, 9.4, 9.5, 9.6, 9.8, 10],
-  [8.2, 8.1, 7.7, 8, 7.8, 8.1, 8, 8.6, 8.7, 8.9, 9.1, 9.3, 9.4],
-];
+const series = [eneTrend.women, eneTrend.national, eneTrend.men];
+const lastPeriod = eneTrend.national.length - 1;
 const labels = ['Women|Mujeres', 'National|Nacional', 'Men|Hombres'];
 const colors = ['#c83945', '#112542', '#1455de'];
 function quarter(i: number) {
-  const month = (offset: number) =>
-    new Date(2025, 7 + i + offset).toLocaleString(es ? 'es-CL' : 'en', {
-      month: 'short',
-    });
-  return month(0) + '–' + month(2) + ' ' + new Date(2025, 9 + i).getFullYear();
+  const [year, month] = eneTrend.firstEndMonth.split('-').map(Number);
+  const end = new Date(year, month - 1 + i);
+  const start = new Date(year, month - 3 + i);
+  const format = new Intl.DateTimeFormat(es ? 'es-CL' : 'en', {
+    month: 'short',
+  });
+  return (
+    format.format(start) + '–' + format.format(end) + ' ' + end.getFullYear()
+  );
 }
 function Trend() {
-  const [idx, set] = useState(12);
+  const [idx, set] = useState(lastPeriod);
+  const step = 480 / lastPeriod;
   const y = (n: number) => 20 + (11 - n) * 48;
   return (
     <div className="card stack">
@@ -332,23 +347,28 @@ function Trend() {
         viewBox="0 0 540 245"
         width="100%"
         role="img"
-        aria-label={t(
-          'Rates by sex, August 2025 to October 2026|Tasas por sexo, agosto de 2025 a octubre de 2026',
-        )}
+        aria-label={
+          t('Unemployment rates by sex|Tasas de desocupación por sexo') +
+          ' · ' +
+          quarter(0) +
+          ' → ' +
+          quarter(lastPeriod)
+        }
         onPointerMove={(e) => {
           const b = e.currentTarget.getBoundingClientRect();
           set(
             Math.max(
               0,
               Math.min(
-                12,
-                Math.round((((e.clientX - b.left) * 540) / b.width - 44) / 40),
+                lastPeriod,
+                Math.round(
+                  (((e.clientX - b.left) * 540) / b.width - 44) / step,
+                ),
               ),
             ),
           );
         }}
       >
-        <rect x={44} width="480" y={y(8.8)} height={28.8} fill="#edf3fc" />
         {[7, 8, 9, 10, 11].map((v) => (
           <g key={v}>
             <text x="3" y={y(v) + 5} fill="#506177">
@@ -358,7 +378,7 @@ function Trend() {
           </g>
         ))}
         <path
-          d={'M' + (44 + idx * 40) + ' 20v192'}
+          d={'M' + (44 + idx * step) + ' 20v192'}
           stroke="#a1b2cd"
           strokeDasharray="4 3"
         />
@@ -370,11 +390,11 @@ function Trend() {
               strokeLinejoin="round"
               style={{ strokeWidth: 3 }}
               points={arr
-                .map((v, k) => [44 + k * 40, y(v)].join(','))
+                .map((v, k) => [44 + k * step, y(v)].join(','))
                 .join(' ')}
             />
             <circle
-              cx={44 + idx * 40}
+              cx={44 + idx * step}
               cy={y(arr[idx])}
               fill={colors[i]}
               r={5}
@@ -385,7 +405,7 @@ function Trend() {
           {quarter(0)}
         </text>
         <text x={524} textAnchor="end" y={239}>
-          {quarter(12)}
+          {quarter(lastPeriod)}
         </text>
       </svg>
       <label>
@@ -394,179 +414,164 @@ function Trend() {
           type="range"
           aria-label={t('Period|Período')}
           min={0}
-          max={12}
+          max={lastPeriod}
           value={idx}
           onChange={(e) => set(+e.target.value)}
         />
       </label>
-      <small>
-        {t(
-          'Shaded band shows the prototype’s natural rate estimate of 8.2–8.8%.|La franja indica la tasa natural estimada de 8,2–8,8% del prototipo.',
-        )}
-      </small>
     </div>
   );
 }
-const industries = [
-  'Information and communications|Información y comunicaciones',
-  'Other services|Otros servicios',
-  'Finance and insurance|Finanzas y seguros',
-  'Manufacturing|Manufactura',
-  'Construction|Construcción',
-  'Education|Educación',
-  'Transportation|Transporte',
-];
-const drivers = [
-  'Labour costs rising faster than productivity|Costos laborales crecen más que la productividad',
-  'Cyclical slowdown in 2026|Desaceleración cíclica en 2026',
-  'Weak productivity and investment|Baja productividad e inversión',
-  'Automation and technology adoption|Automatización y tecnología',
-  'Skill gaps and mismatch|Brechas de habilidades',
-  'Care and participation barriers for women|Cuidados y barreras de participación femenina',
-  'Immigration|Inmigración',
-];
+
+function NationalOverview() {
+  const { national, published, period, bulletinNumber, bulletinUrl } =
+    eneRelease;
+  const date = new Intl.DateTimeFormat(es ? 'es-CL' : 'en-GB', {
+    dateStyle: 'long',
+    timeZone: 'UTC',
+  }).format(new Date(published));
+  const pp = (value: number) => (value > 0 ? '+' : '') + num(value, 1) + ' pp';
+  const stats = [
+    [
+      Users,
+      'National unemployment|Desocupación nacional',
+      num(national.unemploymentRate, 1) + '%',
+      pp(national.unemploymentChangePp),
+    ],
+    [
+      BriefcaseBusiness,
+      'People unemployed|Personas desocupadas',
+      num(national.unemployed),
+      '+' + num(national.unemployedChangePercent, 1) + '%',
+    ],
+    [
+      ChartNoAxesCombined,
+      'Labour force participation|Participación laboral',
+      num(national.participationRate, 1) + '%',
+      pp(national.participationChangePp),
+    ],
+    [
+      FileClock,
+      'Informal employment|Ocupación informal',
+      num(national.informalEmploymentRate, 1) + '%',
+      pp(national.informalEmploymentChangePp),
+    ],
+  ] as const;
+  return (
+    <section className="snapshot" aria-labelledby="national-heading">
+      <div className="snaphead">
+        <h2 id="national-heading">
+          {t('National indicators|Indicadores nacionales')}
+        </h2>
+        <span>{t(period)}</span>
+        <External href={bulletinUrl}>
+          {t('INE bulletin|Boletín INE')} {bulletinNumber}
+        </External>
+      </div>
+      <p className="small eneSource">
+        {t(
+          'INE National Employment Survey (ENE) · Published |Encuesta Nacional de Empleo (ENE) del INE · Publicado el ',
+        )}
+        <time dateTime={published}>{date}</time>.
+      </p>
+      <div className="metrics">
+        {stats.map(([Icon, label, value, change], i) => (
+          <div key={label}>
+            <div className={'badge c' + i}>
+              <Icon />
+            </div>
+            <div>
+              <div className="metricLabel">{t(label)}</div>
+              <strong>{value}</strong>
+              <small>
+                {i === 2 ? change : <b>{change}</b>}{' '}
+                {t('year over year|interanual')}
+              </small>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function Market() {
+  const { national } = eneRelease;
   return (
     <div className="stack">
       <Intro
         label="Labour market|Mercado laboral"
         title="Employment across Chile|El empleo en Chile"
-        desc="Explore the prototype’s research snapshot. These historical figures have not been independently verified. Missing values are marked as unavailable.|Explora los datos del prototipo, sin verificación independiente. Las cifras faltantes no se sustituyen con las de otros períodos."
+        desc="Explore official unemployment estimates from Chile’s National Statistics Institute. Each figure covers a rolling three-month period.|Explora las estimaciones oficiales de desocupación del Instituto Nacional de Estadísticas de Chile. Cada cifra corresponde a un trimestre móvil."
       />
+      <NationalOverview />
       <Districts />
       <div className="grid2">
         <Trend />
         <div className="card stack">
-          <h2>{t('Unemployment by age|Desocupación por edad')}</h2>
-          <table>
-            <thead>
-              <tr>
-                <th>{t('Age|Edad')}</th>
-                <th>Jul–Sep 2025</th>
-                <th>Jul–Sep 2026</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[
-                ['15–24', 19.7, 24.4],
-                ['25–49', 8.3, 9.7],
-                ['50+', 6.5, 6.8],
-              ].map(([age, a, b]) => (
-                <tr key={age}>
-                  <td>{age}</td>
-                  <td>{num(+a, 1)}%</td>
-                  <td className="red">{num(+b, 1)}%</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <h2>{t('More national indicators|Más indicadores nacionales')}</h2>
+          <dl className="stack tight">
+            <div className="between">
+              <dt>{t('Employment rate|Tasa de ocupación')}</dt>
+              <dd>
+                <b>{num(national.employmentRate, 1)}%</b>
+              </dd>
+            </div>
+            <div className="between">
+              <dt>
+                {t(
+                  'Annual change in employment rate|Variación anual de la tasa de ocupación',
+                )}
+              </dt>
+              <dd>
+                <b>{num(national.employmentChangePp, 1)} pp</b>
+              </dd>
+            </div>
+            <div className="between">
+              <dt>
+                {t(
+                  'Seasonally adjusted unemployment|Desocupación ajustada por estacionalidad',
+                )}
+              </dt>
+              <dd>
+                <b>{num(national.seasonallyAdjustedUnemploymentRate, 1)}%</b>
+              </dd>
+            </div>
+          </dl>
+          <h3>
+            {t('Employment declines by sector|Caídas de empleo por sector')}
+          </h3>
           <p>
             {t(
-              'The next rolling quarter put youth unemployment at 25.4%, up from 18.4% in the same quarter of 2019.|El siguiente trimestre móvil situó la desocupación juvenil en 25,4%, frente a 18,4% en el mismo trimestre de 2019.',
+              'INE identified these sectors as the main contributors to the year-over-year fall in employment.|El INE identificó estos sectores como los que más incidieron en la caída interanual del empleo.',
             )}
           </p>
-          <hr />
-          <h3>{t('Where the national rate sits|Tasa nacional en contexto')}</h3>
-          <p>
-            {t(
-              'The 2010–19 average was 6.9%. The prototype places the natural rate at 8.2–8.8%, below the 10.0% observed in Aug–Oct 2026. Its proposed 2030 target is 7.5%.|El promedio de 2010–19 fue 6,9%. El prototipo sitúa la tasa natural en 8,2–8,8%, debajo del 10,0% de ago–oct 2026. Su meta propuesta para 2030 es 7,5%.',
-            )}
-          </p>
-        </div>
-      </div>
-      <div className="grid2">
-        <div className="card stack">
-          <h2>{t('Jobs by sector|Empleo por sector')}</h2>
-          <p>
-            {t(
-              'Year-on-year change in employment, Aug–Oct 2026. A decline alone cannot establish an effect of AI.|Cambio interanual del empleo, ago–oct 2026. Una caída por sí sola no demuestra un efecto de la IA.',
-            )}
-          </p>
-          {[-18.9, -11.5, -11.4, -4.7, 4.3, 5.3, 8.3].map((v, i) => (
-            <div key={i}>
+          {eneSectorDeclines.map(([label, value]) => (
+            <div key={label}>
               <div className="between">
-                <span>{t(industries[i])}</span>
-                <b className={v < 0 ? 'red' : 'green'}>
-                  {v > 0 ? '+' : ''}
-                  {num(v, 1)}%
-                </b>
+                <span>{t(label)}</span>
+                <b className="red">{num(value, 1)}%</b>
               </div>
               <div className="meter">
                 <i
                   style={{
-                    background: v < 0 ? 'var(--red)' : 'var(--green)',
-                    width: Math.abs(v) * 5 + '%',
+                    background: 'var(--red)',
+                    width: Math.abs(value) * 5 + '%',
                   }}
                 />
               </div>
             </div>
           ))}
         </div>
-        <div className="card stack">
-          <h2>{t('Drivers in the research review|Factores del estudio')}</h2>
-          <p>
-            {t(
-              'Ordered by the prototype’s assessment of importance. No causal shares are estimated.|Orden del prototipo según importancia. No se estiman proporciones causales.',
-            )}
-          </p>
-          {drivers.map((d, i) => (
-            <div className="row" key={d}>
-              <span className="index">{i + 1}</span>
-              {t(d)}
-            </div>
-          ))}
-          <small>
-            {t(
-              'The review gives little weight to immigration. It reports lower unemployment for foreign nationals (7.6%) than Chileans (10.3%).|El estudio asigna poco peso a la inmigración. Reporta menor desocupación en personas extranjeras (7,6%) que chilenas (10,3%).',
-            )}
-          </small>
-        </div>
       </div>
-      <div className="card stack">
-        <h2>{t('Where AI could help|Dónde podría ayudar la IA')}</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>{t('AI potential|Potencial IA')}</th>
-              <th>{t('High employment impact|Impacto laboral alto')}</th>
-              <th>{t('Very high impact|Impacto muy alto')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {[
-              [
-                'Very high|Muy alto',
-                'Productivity and work experience|Productividad y experiencia práctica',
-                'Skills mismatch and market information|Desajuste de habilidades e información laboral',
-              ],
-              [
-                'High|Alto',
-                'Displacement, informality and location|Desplazamiento, informalidad y ubicación',
-                'Diversification and job creation|Diversificación y creación de empleo',
-              ],
-              [
-                'Moderate|Moderado',
-                'Care, regulation and finance|Cuidados, regulación y financiamiento',
-                'Weak domestic demand|Demanda interna débil',
-              ],
-            ].map((row) => (
-              <tr key={row[0]}>
-                {row.map((c) => (
-                  <td key={c}>{t(c)}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <div className="row">
-          <a className="btn" href="#impact">
-            {t('Simulate impact|Simular impacto')}
-            <ArrowRight />
-          </a>
-          <a className="textBtn" href="#sources">
-            {t('Review sources|Ver fuentes')}
-          </a>
-        </div>
+      <div className="row">
+        <a className="textBtn" href="#sources">
+          {t('Review sources and limitations|Ver fuentes y limitaciones')}
+        </a>
+        <a className="textBtn" href="#impact">
+          {t('Explore the impact simulator|Explorar el simulador de impacto')}{' '}
+          <ArrowRight size={16} />
+        </a>
       </div>
     </div>
   );

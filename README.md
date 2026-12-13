@@ -30,13 +30,13 @@ The local AI service requires Node.js and a compatible Mac with Apple Intelligen
 - Choose **Career matches**, try the Valparaíso profile, then select **Find my matches**. Open a role and build a pathway. Check off steps or download the plan. Choose **Remember** only on a private browser.
 - **AI coach** supports Spanish and English via the ES / EN switch. Choose a practice role or bring one from your matches. Practise an interview, focus on a missing skill, or create a CV draft. Paste only the role and requirements from a listing for an application draft. Verify every factual claim before using generated text. No application is submitted.
 - **SME Copilot** turns selected business functions into a four-week plan. Pick a task, supply anonymised context, generate a draft, edit it and download it.
-- **Research → Labour market** compares 16 regions in two periods. Use the column controls, dropdown or table. **Research** contains the impact simulator, pilot plan, architecture, safeguards and source notes.
+- **Research → Labour market** compares official INE unemployment estimates for 16 regions in the latest period and the same period a year earlier. Use the column controls, dropdown or table. **Research** contains the impact simulator, pilot plan, architecture, safeguards and source notes.
 
 ## Boundaries and data
 
 Live vacancies come from the [Get on Board public feed](https://www.getonbrd.com/jobs/feed.xml), independently of the career catalogue. Job and exchange-rate requests go to two fixed public endpoints from the server. The app filters vacancies locally. Neither search terms nor pay, savings, notes or profile fields are sent to these providers. The server caches each response for 30 minutes and can return a labelled cached result under 23 hours old when a refresh fails. The tracker is a personal record and can retain a link after a job expires. Check the source before applying.
 
-The original prototype in commit [3a690ed](https://github.com/tanishq1101/chile-unemployment/commit/3a690ed) is the source for the research snapshot, assumptions and design of the tools. The cited December 2026 publications and figures were not independently validated. Do not rely on them as live official statistics. The app links to public services. It has no privileged access to BNE, SENCE, OMIL, AFC or ChileValora. No enrolments, verified vacancies, transactions, certifications or government decisions occur here.
+The original prototype in commit [3a690ed](https://github.com/tanishq1101/chile-unemployment/commit/3a690ed) is the source for the illustrative simulator assumptions, pilot and tool design. The labour market dashboard uses the official INE National Employment Survey (ENE). The app links to public services. It has no privileged access to BNE, SENCE, OMIL, AFC or ChileValora. No enrolments, verified vacancies, transactions, certifications or government decisions occur here.
 
 The 13-role catalogue, sector tags and module estimates are illustrative reconstructions. All three sample profiles reproduce the top role and duration. Lower-ranked roles can differ. The weighted sum uses skill coverage (55%), a regional sector tag (20%), education fit (15%) and work constraints (10%). The score is for self-exploration only. A missing sector tag does not establish weak demand. The simulator applies displacement and deadweight sequentially and divides the remaining unemployed count by the fixed labour force. Productivity is reported separately.
 
@@ -70,7 +70,7 @@ The app is built with React, TypeScript and esbuild. The static build is in dist
 
 | Data | Where it lives | Source |
 | --- | --- | --- |
-| Regional estimates and labour market series | `src/Market.tsx`, `src/main.tsx` | Original prototype research figures. See Sources & notes in the app. |
+| Regional estimates and labour market series | `src/ine.ts` | INE ENE bulletin 337 and Statistical Note 55, published 27 November 2026 for August–October 2026. The release is pinned in the repository. Update the values, periods, source links and release date together when INE publishes the next release. |
 | Chile outline | `src/chile.json` | Natural Earth geometry via world-atlas, simplified for the map. |
 | Example profiles and occupations | `src/model.ts` | Illustrative role catalogue and training estimates. |
 | Vacancies and currency rates | `feeds.mjs` | Public Get on Board and Frankfurter feeds fetched at runtime. |

@@ -1,8 +1,13 @@
 import { External, Intro, omil, t } from './ui';
+import { eneRelease, eneRegional } from './ine.ts';
 const sources = [
   [
-    'INE · ENE 337, Nov 2026',
-    'https://www.ine.gob.cl/docs/default-source/ocupacion-y-desocupacion/boletines/2026/nacional/ene-nacional-337.pdf',
+    'INE · National ENE bulletin 337|INE · Boletín ENE nacional 337',
+    eneRelease.bulletinUrl,
+  ],
+  [
+    'INE · Regional ENE statistical note 55|INE · Nota estadística regional ENE 55',
+    eneRegional.noteUrl,
   ],
   [
     'Banco Central · IPoM Sep 2026',
@@ -87,11 +92,6 @@ const notes = [
     'Banco Central 0.25–0.75% (Sep), IMF 0.6% (Oct), OECD −0.6% (Dec).',
   ],
   ['GDP growth 2025|Crecimiento PIB 2025', 'OECD 2.6% · World Bank ≈ 2.5%.'],
-  [
-    'Regional rates|Tasas regionales',
-    'Jun–Aug → Aug–Oct 2026 · La Araucanía 10.1 → 9.4%, Atacama 9.5 → 9.1%, Metropolitana 9.8 → 10.5%.',
-  ],
-  ['Youth unemployment|Desocupación juvenil', 'Jul–Sep 24.4% → Aug–Oct 25.4%.'],
   ['Underutilisation SU3|Subutilización SU3', 'Jan–Mar 17.4% → Aug–Oct 17.6%.'],
   [
     'R&D spending|Gasto en I+D',
@@ -203,7 +203,7 @@ export function Research({ page }: { page: string }) {
         <Intro
           label="Research|Estudios"
           title="Sources and limitations|Fuentes y limitaciones"
-          desc="The supplied prototype is the source for the charts, assumptions, targets and trial summaries. Its December 2026 bibliography is reproduced below. Individual links and figures may be unavailable or unverified.|El prototipo proporcionado es la fuente de gráficos, supuestos, metas y estudios. Se reproduce su bibliografía de diciembre de 2026. Algunos enlaces o cifras podrían no estar disponibles o verificados."
+          desc="The labour market dashboard uses official INE releases. The pilot, simulator assumptions and trial summaries come from the original prototype and are illustrative.|El panel de mercado laboral usa publicaciones oficiales del INE. El piloto, los supuestos del simulador y los estudios resumidos provienen del prototipo original y son ilustrativos."
         />
         <div className="card stack">
           <h2>{t('Why some figures differ|Por qué difieren las cifras')}</h2>
@@ -228,7 +228,7 @@ export function Research({ page }: { page: string }) {
           <div className="grid2">
             {sources.map(([n, url]) => (
               <External key={url} href={url}>
-                {n}
+                {t(n)}
               </External>
             ))}
           </div>

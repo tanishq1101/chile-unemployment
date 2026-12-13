@@ -16,48 +16,6 @@ export const regions = [
   'Aysén',
   'Magallanes',
 ];
-export const periods = [
-  'Jun–Aug 2026|Jun–Ago 2026',
-  'Aug–Oct 2026|Ago–Oct 2026',
-];
-export const rates = [
-  [
-    null,
-    null,
-    null,
-    9.5,
-    null,
-    10.2,
-    9.8,
-    10.8,
-    9.5,
-    11.2,
-    10.7,
-    10.1,
-    10.2,
-    null,
-    4,
-    null,
-  ],
-  [
-    null,
-    null,
-    null,
-    9.1,
-    null,
-    null,
-    10.5,
-    null,
-    null,
-    null,
-    null,
-    9.4,
-    null,
-    null,
-    null,
-    null,
-  ],
-];
 export const education = [
   'Primary or incomplete secondary|Básica o media incompleta',
   'Secondary (general)|Media científico-humanista',

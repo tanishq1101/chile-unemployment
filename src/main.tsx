@@ -3,11 +3,7 @@ import { createRoot } from 'react-dom/client';
 import {
   ArrowRight,
   ArrowUpRight,
-  ChartNoAxesCombined,
-  Users,
-  GraduationCap,
   BriefcaseBusiness,
-  FileClock,
   UserRound,
   ChevronDown,
   Sparkles,
@@ -24,7 +20,7 @@ import {
   Landmark,
   MoveDown,
 } from 'lucide-react';
-import { es, setLang, t, num, go } from './ui';
+import { es, setLang, t, go } from './ui';
 import { Guide, Openings, Registration, scrollToSection } from './Guide';
 import { Career, hasProfile } from './Career';
 import { Business } from './Business';
@@ -188,71 +184,6 @@ function Header({
     </header>
   );
 }
-const stats = [
-  [
-    Users,
-    'National unemployment|Desocupación nacional',
-    10,
-    '+1.6 pp year over year|+1,6 pp interanual',
-  ],
-  [
-    GraduationCap,
-    'Youth unemployment|Desocupación juvenil',
-    25.4,
-    'Ages 15–24|De 15 a 24 años',
-  ],
-  [
-    BriefcaseBusiness,
-    'People unemployed|Personas desocupadas',
-    1036291,
-    '+19.7% year over year|+19,7% interanual',
-  ],
-  [
-    FileClock,
-    'Informal employment|Ocupación informal',
-    27,
-    '+0.8 pp year over year|+0,8 pp interanual',
-  ],
-] as const;
-export function Snapshot() {
-  return (
-    <section className="snapshot">
-      <div className="snaphead">
-        <h2>
-          <ChartNoAxesCombined />
-          {t('Labour market snapshot|Panorama laboral')}
-        </h2>
-        <span>{t('Aug–Oct 2026|Ago–Oct 2026')}</span>
-        <a href="#market">
-          {t('Explore data|Ver datos')} <ArrowRight />
-        </a>
-      </div>
-      <div className="metrics">
-        {stats.map(([Icon, label, n, note], i) => (
-          <div key={label}>
-            <div className={'badge c' + i}>
-              <Icon />
-            </div>
-            <div>
-              <div className="metricLabel">{t(label)}</div>
-              <strong>{n > 100 ? num(n) : num(n, 1) + '%'}</strong>
-              <small>
-                {i !== 1 ? (
-                  <>
-                    <b>↗ {t(note).split(' ')[0]}</b>{' '}
-                    {t(note).split(' ').slice(1).join(' ')}
-                  </>
-                ) : (
-                  t(note)
-                )}
-              </small>
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
 const tools = [
   [
     'career',
@@ -403,15 +334,6 @@ function App() {
               <>
                 {' '}
                 <Market />
-                <Snapshot />
-                <div className="sourceLine">
-                  {t(
-                    'Figures from the research prototype.|Cifras del prototipo de investigación.',
-                  )}{' '}
-                  <a href="#sources">
-                    {t('Sources and limitations|Fuentes y limitaciones')}
-                  </a>
-                </div>
                 <section className="band">
                   <div>
                     <h2>

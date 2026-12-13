@@ -5,12 +5,12 @@ import {
   matches,
   samples,
   regions,
-  rates,
   impact,
   skills,
   weeks,
 } from '../src/model.ts';
 import { cleanOutput, intent, promptFor } from '../src/coaching.ts';
+import { eneRelease, eneRegional, eneTrend } from '../src/ine.ts';
 
 test('Sample profiles reproduce the top match, gaps and training length', () => {
   assert.deepEqual(
@@ -49,14 +49,30 @@ test('Catalogue references and full-skill pathways are valid', () => {
     assert.equal(m.parts[0], 100);
   }
 });
-test('Regional data remains period-specific', () => {
+test('Official regional estimates cover all 16 regions in both comparison periods', () => {
   assert.equal(regions.length, 16);
-  assert.deepEqual(
-    rates.map((p) => p.filter((n) => n !== null).length),
-    [10, 3],
-  );
-  assert.equal(rates[1][9], null);
-  assert.equal(rates[0][9], 11.2);
+  assert.equal(eneRegional.periods.at(-1), eneRelease.period);
+  assert.equal(eneRegional.rates.length, eneRegional.periods.length);
+  for (const rates of eneRegional.rates) {
+    assert.equal(rates.length, regions.length);
+    assert.ok(
+      rates.every((rate) => Number.isFinite(rate) && rate >= 0 && rate <= 100),
+    );
+  }
+  assert.equal(eneRegional.rates[1][regions.indexOf('Metropolitana')], 10.5);
+  assert.equal(eneRegional.rates[1][regions.indexOf('Ñuble')], 11.6);
+  assert.equal(eneRegional.rates[0][regions.indexOf('Valparaíso')], 8.2);
+  assert.equal(eneRegional.rates[1][regions.indexOf('Valparaíso')], 9.8);
+  assert.ok(eneRegional.noteUrl.endsWith('/nota-estadistica-55.pdf'));
+});
+test('ENE headline, publication metadata and trend use the same official release', () => {
+  assert.equal(eneRelease.published, '2026-11-27');
+  assert.ok(eneRelease.bulletinUrl.endsWith('/ene-nacional-337.pdf'));
+  assert.equal(eneTrend.national.length, 13);
+  assert.equal(eneTrend.women.length, eneTrend.national.length);
+  assert.equal(eneTrend.men.length, eneTrend.national.length);
+  assert.equal(eneTrend.national.at(-1), eneRelease.national.unemploymentRate);
+  assert.equal(eneRelease.national.unemployed, 1_036_291);
 });
 test('Reproduces simulator presets from exact baseline', () => {
   for (const [n, rate] of [
