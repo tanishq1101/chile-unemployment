@@ -660,7 +660,7 @@ function Coach({
   async function send(q: string) {
     if (!q.trim() || pending) return;
     type('');
-    const task = intent(q);
+    const task = intent(q, history);
     const rules = task === 'benefits';
     const prompt = promptFor(
       task,
@@ -684,50 +684,54 @@ function Coach({
     const guide =
       task === 'week'
         ? weekGuide
-        : rules
+        : task === 'feedback'
           ? t(
-              'Ask your local OMIL to verify current requirements. Bring your employment history.|Pide a tu OMIL que verifique los requisitos vigentes. Lleva tu historial laboral.',
+              'What did you do first, and what happened afterward? Use details you remember from your own example.|¿Qué hiciste primero y qué pasó después? Usa detalles que recuerdes de tu propio ejemplo.',
             )
-          : target && task !== 'cv' && task !== 'application'
+          : rules
             ? t(
-                'Choose one requirement below. Describe a real situation, what you did and what happened. |Elige un requisito. Describe una situación real, qué hiciste y qué pasó. ',
-              ) + target.description.slice(0, 350)
-            : task === 'application'
+                'Ask your local OMIL to verify current requirements. Bring your employment history.|Pide a tu OMIL que verifique los requisitos vigentes. Lleva tu historial laboral.',
+              )
+            : target && task !== 'cv' && task !== 'application'
               ? t(
-                  'Dear hiring team, I am interested in the advertised role. I would like to discuss how I could contribute using these skills — |Me interesa el puesto anunciado. Me gustaría conversar sobre cómo podría aportar con estas habilidades — ',
-                ) +
-                list +
-                '.'
-              : task === 'cv'
-                ? p.skills.length
-                  ? t('I am seeking a role as |Busco un puesto de ') +
-                    job +
-                    t('. My skills include |. Mis habilidades incluyen ') +
-                    list +
-                    '.'
-                  : t(
-                      'Start by adding your skills to your profile.|Primero agrega habilidades a tu perfil.',
-                    )
-                : /gap|brecha|skill|habilidad/i.test(q)
-                  ? m.missing.length
-                    ? names(m.missing) +
-                      ' · ' +
-                      m.weeks +
-                      t(' weeks. Start here — | semanas. Empieza con ') +
-                      t(skills[m.missing[0]]) +
-                      '. ' +
-                      t(m.task)
+                  'Choose one requirement below. Describe a real situation, what you did and what happened. |Elige un requisito. Describe una situación real, qué hiciste y qué pasó. ',
+                ) + target.description.slice(0, 350)
+              : task === 'application'
+                ? t(
+                    'Dear hiring team, I am interested in the advertised role. I would like to discuss how I could contribute using these skills — |Me interesa el puesto anunciado. Me gustaría conversar sobre cómo podría aportar con estas habilidades — ',
+                  ) +
+                  list +
+                  '.'
+                : task === 'cv'
+                  ? p.skills.length
+                    ? t('I am seeking a role as |Busco un puesto de ') +
+                      job +
+                      t('. My skills include |. Mis habilidades incluyen ') +
+                      list +
+                      '.'
                     : t(
-                        'Practise showing your skills with a real example.|Practica mostrando tus habilidades con un ejemplo real.',
+                        'Start by adding your skills to your profile.|Primero agrega habilidades a tu perfil.',
                       )
-                  : /interview|entrevista|task|tarea/i.test(q)
-                    ? t(m.task) +
-                      t(
-                        ' What would you do first and why?| ¿Qué harías primero y por qué?',
-                      )
-                    : t(
-                        'In guided mode, use the practice prompts above. For your next answer, describe the situation, what you did and what happened.|En modo guiado usa las opciones de arriba. En tu próxima respuesta describe la situación, qué hiciste y qué pasó.',
-                      );
+                  : /gap|brecha|skill|habilidad/i.test(q)
+                    ? m.missing.length
+                      ? names(m.missing) +
+                        ' · ' +
+                        m.weeks +
+                        t(' weeks. Start here — | semanas. Empieza con ') +
+                        t(skills[m.missing[0]]) +
+                        '. ' +
+                        t(m.task)
+                      : t(
+                          'Practise showing your skills with a real example.|Practica mostrando tus habilidades con un ejemplo real.',
+                        )
+                    : /interview|entrevista|task|tarea/i.test(q)
+                      ? t(m.task) +
+                        t(
+                          ' What would you do first and why?| ¿Qué harías primero y por qué?',
+                        )
+                      : t(
+                          'In guided mode, use the practice prompts above. For your next answer, describe the situation, what you did and what happened.|En modo guiado usa las opciones de arriba. En tu próxima respuesta describe la situación, qué hiciste y qué pasó.',
+                        );
     log([...history, { q, a: reply || guide, ai: !!reply }]);
   }
   return (

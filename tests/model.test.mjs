@@ -97,9 +97,22 @@ test('Do not show model-generated critique on the first interview question', () 
   assert.equal(cleanOutput('cv', 'I have 12 years of experience.'), '');
 });
 test('Interview feedback uses reported details and omits placeholder metrics', () => {
-  const answer = 'I learned Excel and kept a product list. How can I improve my answer?';
+  const answer =
+    'I learned Excel and kept a product list. How can I improve my answer?';
+  assert.equal(intent(answer), 'feedback');
+  assert.equal(intent('¿Cómo puedo mejorar mi respuesta?'), 'feedback');
+  assert.equal(
+    intent('I checked the order.', [
+      {
+        q: 'Mock interview',
+        a: 'How would you deal with a wrong order?',
+        ai: true,
+      },
+    ]),
+    'feedback',
+  );
   const prompt = promptFor(
-    'chat',
+    'feedback',
     false,
     'First job',
     'Excel',
@@ -110,9 +123,13 @@ test('Interview feedback uses reported details and omits placeholder metrics', (
   );
   assert.ok(prompt.includes(answer));
   assert.doesNotMatch(prompt, /Resolve a shipment error|CRM/);
-  assert.match(prompt, /detail they actually provided/);
-  assert.match(prompt, /did not report a number or measured result, leave it out/);
-  assert.match(prompt, /Do not suggest placeholder metrics/);
+  assert.match(prompt, /Do not write a replacement answer, suggest numbers/);
+  assert.equal(cleanOutput('feedback', 'I reduced search time by 40%.'), '');
+  assert.equal(cleanOutput('feedback', 'Use this: What did you track?'), '');
+  assert.equal(
+    cleanOutput('feedback', '¿Qué datos anotaste en Excel?'),
+    '¿Qué datos anotaste en Excel?',
+  );
 });
 test('Pasted vacancies stay separate from CV and interview instructions', () => {
   const q = 'Vacante · customer service, attach a CV';
