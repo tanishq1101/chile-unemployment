@@ -78,3 +78,5 @@ The app is built with React, TypeScript and esbuild. The static build is in dist
 ## Vercel
 
 The project uses the repository root. Vercel runs `npm run build`, serves `dist/` and deploys the functions in `api/`. The hosted coach uses the Vercel runtime OIDC token. Enable OIDC in the Vercel project settings. Do not commit tokens or local environment files.
+
+Pushes to `claude/cool-ritchie-zpiuuu`, the existing production branch, update the [public preview](https://chile-emplea-ia-preview.vercel.app/) through Vercel. Other branches can be used for preview deployments before merging.
