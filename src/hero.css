@@ -1,0 +1,278 @@
+.sky {
+  background:
+    radial-gradient(ellipse at 78% 54%, #f5fcff 0%, transparent 46%),
+    linear-gradient(115deg, #f7fbff 4%, #eaf5ff 42%, #acd8ff 100%);
+}
+.scene {
+  padding-block: clamp(40px, 3.6vw, 60px);
+}
+.lead p {
+  max-width: 455px;
+}
+.island {
+  width: 58%;
+  right: -7.4%;
+  top: 50%;
+  aspect-ratio: 760/550;
+  pointer-events: auto;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+.island:active {
+  cursor: grabbing;
+}
+.island canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.island img {
+  width: 84%;
+  margin: 8% auto 0;
+  filter: drop-shadow(0 21px 13px #28558530);
+}
+.island:before {
+  inset: 84% 14% -2%;
+  filter: blur(9px);
+  background: radial-gradient(
+    ellipse,
+    #2b61a147,
+    #588bb61c 47%,
+    transparent 70%
+  );
+}
+.flightControl {
+  position: absolute;
+  bottom: 4%;
+  right: 13%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #fff;
+  background: #ffffff9e;
+  color: #295082;
+  box-shadow: 0 4px 12px #2a58991a;
+}
+.flightControl svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+.flightControl:hover {
+  background: white;
+  color: var(--blue);
+}
+.searchDeck {
+  margin-top: 24px;
+}
+.searchModes {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 11px;
+}
+.searchModes button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #425b7c;
+  min-height: 40px;
+  font-size: 15px;
+  font-weight: 620;
+  padding: 6px 13px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+}
+.searchModes button svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.15;
+}
+.searchModes button[aria-pressed='true'] {
+  background: #daeaff;
+  border-color: #bdd8ff;
+  color: #104fcb;
+}
+.searchModes button:not([aria-pressed='true']):hover {
+  background: #ffffffba;
+  color: var(--blue);
+}
+.searchModes button:last-child svg {
+  color: #6048dc;
+}
+.searchModes button:last-child[aria-pressed='true'] {
+  background: #ece8ff;
+  border-color: #d6cdfd;
+  color: #4933bb;
+}
+.jobSearch.bySkill {
+  grid-template-columns: minmax(0, 1fr) auto;
+  border-color: #cdc9fa;
+}
+.bySkill .btn {
+  background: linear-gradient(165deg, #6d58e8, #4232bb);
+}
+.bySkill label svg {
+  color: #6754e4;
+}
+.aiNotes {
+  min-height: 42px;
+  margin-top: 14px;
+}
+.aiPrivacy,
+.aiNotes {
+  display: block;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #435675;
+}
+.aiNotes a {
+  text-decoration: underline;
+}
+.matchRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid #d5e2f7;
+  background: #f5f9ff;
+}
+.matchRow:hover {
+  border-color: var(--blue);
+  background: #eff6ff;
+}
+.matchRow svg {
+  color: var(--blue);
+}
+.matchRow small {
+  display: block;
+  color: #455974;
+  margin-top: 4px;
+}
+.matchRow span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1190px) {
+  .island {
+    width: 54%;
+    right: -6%;
+    top: 46%;
+  }
+}
+@media (max-width: 1040px) {
+  .island {
+    top: 38%;
+    width: 53%;
+    right: -5%;
+  }
+  .lead p {
+    max-width: 385px;
+  }
+}
+@media (min-width: 701px) and (max-width: 940px) {
+  .island {
+    width: 51%;
+    top: 32%;
+    right: -4%;
+  }
+  .lead p {
+    width: 88%;
+  }
+  .searchDeck {
+    margin-top: 22px;
+  }
+  .flightControl {
+    bottom: 0;
+    right: 10%;
+  }
+}
+@media (max-width: 700px) {
+  .scene {
+    padding: 28px 0;
+    align-items: center;
+  }
+  .lead {
+    text-align: center;
+  }
+  .lead h1 {
+    font-size: clamp(35px, 10vw, 52px);
+    margin: 13px 0;
+  }
+  .lead p {
+    margin: auto;
+    max-width: 380px;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  .overline {
+    justify-content: center;
+    font-size: 11px;
+  }
+  .island {
+    width: min(92%, 355px);
+    right: auto;
+    top: auto;
+    margin: 0 auto;
+  }
+  .flightControl {
+    bottom: 1%;
+    right: 6%;
+    width: 36px;
+    height: 36px;
+  }
+  .searchDeck {
+    margin-top: 7px;
+  }
+  .searchModes {
+    justify-content: center;
+  }
+  .jobSearch.bySkill {
+    grid-template-columns: 1fr;
+  }
+  .popular {
+    justify-content: center;
+  }
+}
+@media (max-width: 400px) {
+  .island {
+    width: 84%;
+  }
+  .searchModes button {
+    font-size: 14px;
+    padding: 5px 9px;
+  }
+  .searchModes {
+    gap: 4px;
+  }
+  .lead h1 {
+    font-size: 9.55vw;
+  }
+  .lead p {
+    font-size: 15px;
+  }
+}
+
+.matchStatus {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: #46369f;
+  font-size: 15px;
+}
+.matchRow .aiPick {
+  display: inline-block;
+  border-radius: 6px;
+  padding: 1px 7px;
+  background: #e6e3ff;
+  color: #4831a5;
+  font-size: 13px;
+  white-space: nowrap;
+  margin-left: 5px;
+}

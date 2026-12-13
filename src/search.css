@@ -1,0 +1,867 @@
+/* Job discovery and personal tools */
+:root {
+  --blue: #1658e9;
+  --ink: #0c2147;
+  color: var(--ink);
+}
+html:has(.sky) {
+  background: #fff;
+}
+.bar {
+  height: 74px;
+}
+.btn {
+  background: linear-gradient(180deg, #246af9, #1050db);
+  box-shadow:
+    0 3px 7px #195ce21f,
+    inset 0 1px 0 #ffffff36;
+}
+.btn:hover:not(:disabled) {
+  box-shadow: 0 5px 12px #124baa30;
+}
+.btn.top {
+  padding-inline: 20px;
+}
+.outline {
+  background: white;
+  box-shadow: none;
+}
+.ghost {
+  background: #293d62;
+}
+html:lang(es) nav {
+  gap: 17px;
+}
+.sky {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 78% 50%, #e4f4ff 0%, transparent 51%),
+    linear-gradient(104deg, #f4f9ff 0%, #edf6ff 37%, #c8e6ff 83%, #b8dfff 100%);
+  border-bottom: 1px solid #dfecfb;
+}
+.sky:after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(0deg, #eef7ff 0%, transparent 43%);
+}
+.scene {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: clamp(502px, 40vw, 603px);
+  padding-block: clamp(48px, 4.4vw, 72px);
+}
+.overline {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.125em;
+  font-weight: 680;
+  color: #305284;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.overline .flag {
+  box-shadow:
+    0 0 0 1px #afc5df80,
+    0 1px 3px #6386ad36;
+}
+.lead,
+.searchDeck {
+  position: relative;
+  z-index: 1;
+}
+.lead {
+  width: 55%;
+  animation: enter 0.38s ease-out;
+}
+.lead h1 {
+  font-size: clamp(56px, 5.42vw, 84px);
+  font-weight: 735;
+  letter-spacing: -0.058em;
+  line-height: 1.02;
+  margin: 20px 0 17px;
+}
+.lead h1 span {
+  color: var(--blue);
+}
+.lead p {
+  color: #3c5171;
+  font-size: clamp(17px, 1.4vw, 21px);
+  line-height: 1.52;
+  max-width: 490px;
+  width: 91%;
+  letter-spacing: -0.006em;
+  text-wrap: pretty;
+}
+.island {
+  width: 50.5%;
+  position: absolute;
+  right: -4%;
+  top: 49%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.island img {
+  display: block;
+  width: 100%;
+  height: auto;
+  position: relative;
+  filter: drop-shadow(0 17px 15px #3c679924);
+}
+.island:before {
+  content: '';
+  position: absolute;
+  inset: 92% 9% -5%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse,
+    #386eaa48 0%,
+    #477bac1c 44%,
+    transparent 70%
+  );
+  filter: blur(10px);
+}
+.searchDeck {
+  width: 54%;
+  margin-top: 30px;
+}
+.jobSearch {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) auto;
+  align-items: center;
+  background: white;
+  box-shadow:
+    0 9px 27px #11357f12,
+    0 2px 5px #2d528911;
+  border: 1px solid #d8e4f6;
+  border-radius: 16px;
+  padding: 8px;
+}
+.jobSearch label {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  position: relative;
+  min-width: 0;
+  padding: 0 12px;
+  gap: 10px;
+  min-height: 48px;
+}
+.jobSearch label:nth-child(2):before {
+  content: '';
+  width: 1px;
+  height: 28px;
+  background: #d7dfed;
+  position: absolute;
+  left: 0;
+}
+.jobSearch svg {
+  width: 21px;
+  height: 21px;
+  color: #62738b;
+  stroke-width: 2;
+}
+.jobSearch .chev {
+  position: absolute;
+  right: 13px;
+  pointer-events: none;
+  width: 16px;
+}
+.jobSearch input[type='search'],
+.jobSearch select {
+  border: 0;
+  color: #213454;
+  background: transparent;
+  min-width: 0;
+  width: 100%;
+  font-weight: 475;
+  padding: 0;
+  min-height: 46px;
+  font-size: 15px;
+}
+.jobSearch select {
+  appearance: none;
+  cursor: pointer;
+  padding-right: 19px;
+  text-overflow: ellipsis;
+}
+.jobSearch input::placeholder {
+  color: #63728a;
+  opacity: 1;
+}
+.jobSearch .btn {
+  min-height: 51px;
+  padding-inline: 22px;
+  white-space: nowrap;
+}
+.popular {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  color: #3f5270;
+  font-size: 13px;
+}
+.popular b {
+  font-weight: 600;
+  margin-right: 4px;
+}
+.popular button {
+  background: #ffffff98;
+  border: 1px solid #cfdef3;
+  font-size: 13px;
+  min-height: 38px;
+  padding: 4px 13px;
+  border-radius: 24px;
+  color: #29456c;
+  font-weight: 500;
+}
+.popular button:hover {
+  border-color: var(--blue);
+  background: white;
+  color: var(--blue);
+}
+.quick {
+  padding-block: clamp(36px, 3.1vw, 55px) 52px;
+}
+.quick h2 {
+  font-size: clamp(26px, 2.25vw, 36px);
+  font-weight: 680;
+}
+.quick .textBtn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.shortcuts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 23px;
+}
+.shortcut {
+  position: relative;
+  border-radius: 18px;
+  display: block;
+  padding: 20px 22px 24px;
+  border: 1px solid var(--edge);
+  background: linear-gradient(120deg, #ffffff6b, transparent), var(--surface);
+  box-shadow: 0 4px 8px #16365a03;
+}
+.tile0 {
+  --surface: #eaf3ff;
+  --edge: #d8e7fb;
+}
+.tile1 {
+  --surface: #e7f8f3;
+  --edge: #d0efe6;
+}
+.tile2 {
+  --surface: #fff4e5;
+  --edge: #f9e5c8;
+}
+.tile3 {
+  --surface: #eff0ff;
+  --edge: #e1e4fc;
+}
+.toolArt {
+  width: 67px;
+  aspect-ratio: 0.75;
+  display: block;
+  background: url('icons.webp') left center/400% auto no-repeat;
+  filter: drop-shadow(0 6px 4px #0c2a5521);
+  transition: transform 0.24s;
+}
+.icon1 {
+  background-position: 33.3333% center;
+}
+.icon2 {
+  background-position: 66.6667% center;
+}
+.icon3 {
+  background-position: right center;
+}
+.corner {
+  position: absolute;
+  top: 22px;
+  right: 20px;
+  color: #475e7e;
+  width: 20px;
+  transition: transform 0.2s;
+}
+.shortcut:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px #172f5510;
+}
+.shortcut:hover .toolArt {
+  transform: translateY(-3px);
+}
+.shortcut:hover .corner {
+  transform: translate(2px, -2px);
+}
+.shortcut h3 {
+  font-size: clamp(19px, 1.56vw, 24px);
+  margin: 14px 0 7px;
+}
+.shortcut p {
+  font-size: 15px;
+  line-height: 1.45;
+  color: #455974;
+}
+.band {
+  margin-top: 45px;
+  background:
+    linear-gradient(90deg, #0c2147f7, #0a2048c7 60%, #0c21475e),
+    url('santiago.jpg') center/cover;
+}
+.filterRow,
+.jobMeta,
+.jobMeta span,
+.square,
+.save {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.filterRow {
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 3px 0 8px;
+}
+.filterRow select,
+.stageSelect {
+  font-size: 15px;
+  width: auto;
+  max-width: 100%;
+  min-height: 46px;
+  padding-block: 10px;
+}
+.filterRow select {
+  flex: 1;
+}
+.filterRow .textBtn {
+  min-height: 44px;
+}
+.jobsGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.35fr) minmax(262px, 1fr);
+  align-items: start;
+  gap: 25px;
+}
+.jobsGrid aside {
+  position: sticky;
+  top: 93px;
+}
+.jobMeta {
+  flex-wrap: wrap;
+  gap: 8px 17px;
+  color: #465b78;
+  font-size: 14px;
+}
+.jobMeta span {
+  gap: 5px;
+  max-width: 100%;
+}
+.jobMeta svg {
+  width: 16px;
+  height: 16px;
+}
+.card.jobRow {
+  padding: 22px;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: auto 1fr;
+  position: relative;
+}
+.jobRow .stack > div:first-child {
+  padding-right: 90px;
+}
+.jobRow h3 {
+  margin-bottom: 6px;
+}
+.jobTitle {
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+.jobTitle:hover {
+  color: var(--blue);
+  text-decoration: underline;
+}
+.jobRow:hover {
+  border-color: #b4c9eb;
+  box-shadow: 0 8px 19px #063d7912;
+}
+.jobRow .save {
+  position: absolute;
+  top: 13px;
+  right: 17px;
+}
+.save {
+  padding: 10px 5px;
+  min-height: 44px;
+  color: var(--blue);
+  font-size: 14px;
+  gap: 5px;
+  font-weight: 590;
+}
+.save:hover {
+  text-decoration: underline;
+}
+.saved {
+  color: var(--green);
+}
+.monogram,
+.square {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  font-weight: 660;
+}
+.square {
+  background: #eff4fa;
+  flex: none;
+}
+.square:hover {
+  color: var(--blue);
+  background: #e1eeff;
+}
+dialog {
+  width: min(640px, 94%);
+  padding: 0;
+  max-height: 88dvh;
+  margin: auto;
+  border: 0;
+  border-radius: 20px;
+  color: var(--ink);
+  box-shadow: 0 18px 48px #001c5145;
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: #06193777;
+  backdrop-filter: blur(4px);
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+.dialogContent {
+  padding: 29px;
+  overflow-wrap: anywhere;
+}
+.dialogContent > div:first-child {
+  flex-wrap: nowrap;
+}
+.dialogContent h2 {
+  font-size: 27px;
+}
+.dialogContent .row {
+  align-items: stretch;
+}
+.dialogContent .btn {
+  flex: 1;
+  padding: 12px 15px;
+}
+.emptyTracker {
+  align-items: center;
+  text-align: center;
+  padding-block: 44px;
+}
+.emptyTracker p {
+  max-width: 500px;
+}
+.offers {
+  align-items: stretch;
+}
+.offers .card > div:last-child {
+  margin-top: auto;
+}
+.offers .grid2 {
+  grid-template-columns: minmax(0, 1fr) 112px;
+}
+.offers .big {
+  margin-block: 5px;
+}
+.big {
+  font-variant-numeric: tabular-nums;
+}
+.chips button {
+  min-height: 44px;
+}
+input,
+select,
+textarea {
+  scroll-margin-top: 95px;
+}
+.mobile svg {
+  width: 20px;
+  height: 20px;
+}
+.mobile {
+  width: min(100%, 320px);
+}
+@media (max-width: 1190px) {
+  .scene {
+    min-height: 461px;
+  }
+  .searchDeck {
+    width: 57%;
+  }
+  .jobSearch label {
+    padding-inline: 10px;
+    gap: 7px;
+  }
+  .jobSearch .btn {
+    padding-inline: 15px;
+  }
+  .jobSearch .chev {
+    right: 8px;
+  }
+  .lead p {
+    max-width: 425px;
+  }
+  .popular button {
+    padding: 4px 10px;
+  }
+  .shortcut {
+    padding: 16px 18px 20px;
+  }
+  .island {
+    right: -4%;
+    width: 48%;
+  }
+  .shortcuts {
+    gap: 14px;
+  }
+  .toolArt {
+    width: 58px;
+  }
+}
+@media (max-width: 1040px) {
+  .searchDeck {
+    width: 63%;
+  }
+  .island {
+    width: 48%;
+    right: -3%;
+    top: 39%;
+  }
+  .lead p {
+    width: 88%;
+  }
+  .popular {
+    gap: 5px;
+  }
+  .jobSearch svg {
+    width: 18px;
+  }
+  .jobSearch input[type='search'],
+  .jobSearch select {
+    font-size: 14px;
+  }
+  .scene {
+    padding-block: 39px;
+  }
+  .shortcut h3 {
+    font-size: 18px;
+  }
+  .shortcut p {
+    font-size: 14px;
+  }
+  .corner {
+    right: 15px;
+    top: 16px;
+  }
+  .filterRow select {
+    min-width: 155px;
+  }
+  .jobsGrid {
+    grid-template-columns: 1fr;
+  }
+  .jobsGrid aside {
+    position: static;
+  }
+}
+@media (max-width: 940px) {
+  .shortcuts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .lead h1 {
+    font-size: 5.8vw;
+  }
+  .island {
+    top: 34%;
+    width: 45%;
+  }
+  .lead p {
+    font-size: 16px;
+  }
+  .searchDeck {
+    width: 100%;
+    margin-top: 32px;
+  }
+  .bar {
+    height: 66px;
+  }
+  .scene {
+    min-height: 0;
+  }
+  .jobSearch label {
+    padding-inline: 14px;
+  }
+  .jobSearch input[type='search'],
+  .jobSearch select {
+    font-size: 16px;
+  }
+  .shortcut {
+    padding: 18px;
+  }
+  .shortcut h3 {
+    margin-top: 8px;
+  }
+  .popular {
+    gap: 8px;
+  }
+  .filterRow {
+    gap: 9px;
+  }
+  .filterRow select {
+    max-width: 100%;
+  }
+}
+@media (max-width: 700px) {
+  .scene {
+    padding-block: 30px;
+  }
+  .lead {
+    width: 100%;
+  }
+  .lead h1 {
+    font-size: 8.6vw;
+    margin: 15px 0;
+  }
+  .lead p {
+    width: 100%;
+    max-width: 500px;
+  }
+  .island {
+    position: relative;
+    transform: none;
+    width: min(84%, 355px);
+    margin: 14px auto 0;
+    top: auto;
+    right: auto;
+  }
+  .searchDeck {
+    margin-top: 20px;
+  }
+  .jobSearch {
+    grid-template-columns: 1fr;
+    gap: 2px;
+    padding: 8px;
+  }
+  .jobSearch label {
+    padding: 0 8px;
+  }
+  .jobSearch label:nth-child(2):before {
+    top: 0;
+    width: 100%;
+    height: 1px;
+  }
+  .jobSearch .btn {
+    margin-top: 5px;
+    min-height: 46px;
+  }
+  .popular {
+    gap: 7px;
+    margin-top: 13px;
+  }
+  .popular b {
+    display: none;
+  }
+  .popular button {
+    font-size: 12px;
+    min-height: 36px;
+    padding-inline: 11px;
+  }
+  .quick {
+    padding-block: 28px 36px;
+  }
+  .quick h2 {
+    font-size: 24px;
+  }
+  .quick .between {
+    gap: 12px;
+  }
+  .quick .textBtn {
+    font-size: 14px;
+  }
+  .shortcuts {
+    gap: 12px;
+    margin-top: 17px;
+  }
+  .shortcut {
+    padding: 13px 14px 18px;
+  }
+  .toolArt {
+    width: 51px;
+  }
+  .shortcut h3 {
+    font-size: 18px;
+    line-height: 1.2;
+  }
+  .filterRow select {
+    min-width: calc(50% - 10px);
+    width: 45%;
+    font-size: 14px;
+    padding-left: 8px;
+  }
+  .card.jobRow {
+    padding: 17px;
+    gap: 10px;
+    grid-template-columns: 1fr;
+  }
+  .jobRow .monogram {
+    display: none;
+  }
+  .jobRow h3 {
+    font-size: 19px;
+  }
+  .jobRow .stack > div:first-child {
+    padding-right: 79px;
+  }
+  .jobRow .save {
+    top: 7px;
+    right: 9px;
+  }
+  .dialogContent {
+    padding: 20px;
+  }
+  .dialogContent h2 {
+    font-size: 22px;
+  }
+  .dialogContent .row {
+    flex-direction: column;
+  }
+  .filterRow .check {
+    font-size: 14px;
+  }
+  .card,
+  .between {
+    overflow-wrap: anywhere;
+  }
+  .quick .between {
+    flex-wrap: nowrap;
+  }
+  .quick .textBtn {
+    flex: none;
+  }
+  .quick h2 {
+    font-size: 21px;
+  }
+  .overline {
+    font-size: 10px;
+  }
+  .lead h1 {
+    font-size: clamp(35px, 10.3vw, 58px);
+  }
+}
+@media (max-width: 460px) {
+  .quick .textBtn {
+    font-size: 12px;
+  }
+  .shortcut p {
+    font-size: 13px;
+  }
+  .shortcuts {
+    gap: 10px;
+  }
+  .popular {
+    gap: 6px;
+  }
+  .popular button {
+    padding: 4px 9px;
+  }
+  .quick .between {
+    flex-wrap: wrap;
+  }
+  .brand img {
+    width: 31px;
+    height: 31px;
+  }
+  .lead p {
+    line-height: 1.4;
+  }
+  .scene {
+    padding-block: 25px;
+  }
+  .island {
+    width: 78%;
+  }
+  .shortcut h3 {
+    font-size: 17px;
+  }
+  .corner {
+    width: 17px;
+    right: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shortcut:hover,
+  .shortcut:hover .toolArt,
+  .shortcut:hover .corner {
+    transform: none;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 940px) {
+  .scene {
+    padding-top: 45px;
+  }
+  .searchDeck {
+    margin-top: 44px;
+  }
+}
+@media (min-width: 1041px) and (max-width: 1250px) {
+  .jobSearch label {
+    padding-inline: 8px;
+    gap: 6px;
+  }
+  .jobSearch input[type='search'],
+  .jobSearch select {
+    font-size: 14px;
+  }
+}
+@media (min-width: 941px) and (max-width: 1040px) {
+  .searchDeck {
+    width: 61%;
+  }
+}
+.map .viewControl {
+  padding: 0 18px 15px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.viewControl label {
+  flex: 1;
+  min-width: 100px;
+  font-size: 14px;
+}
+@media (max-width: 480px) {
+  .viewControl input[type='range'] {
+    min-height: 26px;
+  }
+  .jobRow .between {
+    gap: 6px;
+  }
+}

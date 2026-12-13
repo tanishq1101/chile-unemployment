@@ -1,0 +1,8 @@
+node_modules
+.local
+.env*
+*.command
+*.swift
+tests
+README.md
+server.mjs

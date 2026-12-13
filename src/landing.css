@@ -1,0 +1,568 @@
+.languageSwitch {
+  position: relative;
+  display: flex;
+  isolation: isolate;
+  border-radius: 22px;
+  background: #edf2fa;
+  padding: 3px;
+  box-shadow: inset 0 0 0 1px #dce5f3;
+  color: #4e627e;
+}
+.languageSwitch span {
+  width: 40px;
+  line-height: 32px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 680;
+  transition: color 0.2s;
+}
+.languageSwitch .activeLanguage {
+  color: #fff;
+}
+.languageSwitch:before {
+  position: absolute;
+  content: '';
+  inset: 3px auto 3px 3px;
+  width: 40px;
+  border-radius: 18px;
+  background: var(--blue);
+  z-index: -1;
+  transition: transform 0.2s;
+  box-shadow: 0 2px 5px #1953bc30;
+}
+.languageSwitch:lang(en):before {
+  transform: translateX(100%);
+}
+.languageSwitch:hover {
+  box-shadow: 0 0 0 2px #accafa;
+}
+.actions {
+  gap: 16px;
+}
+.bar .btn.top {
+  padding-inline: 16px;
+}
+.lead h1 {
+  margin: 18px 0 20px;
+  line-height: 1.035;
+}
+.lead p {
+  max-width: 490px;
+}
+.guideJump {
+  position: absolute;
+  bottom: 6%;
+  right: 13%;
+  min-height: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 5px 17px 5px 9px;
+  border-radius: 24px;
+  background: #ffffffeb;
+  box-shadow:
+    0 6px 18px #1947841f,
+    inset 0 0 0 1px #fff;
+  color: #15408e;
+  font-weight: 630;
+  font-size: 14px;
+}
+.guideJump svg {
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  background: #e2efff;
+  padding: 6px;
+  stroke-width: 2.5;
+  transition: transform 0.2s;
+}
+.guideJump:hover {
+  background: white;
+  box-shadow: 0 6px 19px #19478434;
+}
+.guideJump:hover svg {
+  transform: translateY(2px);
+}
+.youthGuide,
+.firstJobs {
+  scroll-margin-top: 85px;
+  outline: none;
+}
+.youthGuide {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(35px, 6vw, 92px);
+  align-items: center;
+  padding-block: clamp(46px, 4.2vw, 78px);
+}
+.labelBlue {
+  font-size: 12px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #1556d9;
+  font-weight: 700;
+}
+.youthGuide h2,
+.firstJobs h2 {
+  font-size: clamp(28px, 2.7vw, 44px);
+  font-weight: 710;
+  letter-spacing: -0.044em;
+  line-height: 1.14;
+}
+.youthGuide h2 {
+  margin: 9px 0 19px;
+}
+.guideImage {
+  position: relative;
+  align-self: stretch;
+  min-height: 320px;
+  border-radius: 26px;
+  overflow: hidden;
+  background: #dfeeff;
+}
+.guideImage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+  inset: 0;
+  object-position: center 44%;
+}
+.guideImage span {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #fffffff7;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 28px;
+  padding: 10px 15px 10px 10px;
+  box-shadow: 0 2px 10px #0c244022;
+}
+.guideImage svg {
+  background: #cfefe4;
+  stroke-width: 2.6;
+  color: #06744d;
+  border-radius: 50%;
+  padding: 4px;
+  width: 24px;
+  height: 24px;
+}
+.stepItem {
+  border-top: 1px solid #dde6f2;
+}
+.stepItem:last-child {
+  border-bottom: 1px solid #dde6f2;
+}
+.stepItem h3 button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-size: clamp(17px, 1.42vw, 22px);
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  padding: 16px 0;
+}
+.stepItem h3 button:hover,
+.stepItem.opened h3 button {
+  color: #154fc0;
+}
+.stepN {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  color: #23539b;
+  background: #ebf3ff;
+  font-size: 16px;
+  font-weight: 640;
+}
+.opened .stepN {
+  color: white;
+  background: var(--blue);
+}
+.stepItem h3 svg {
+  margin-left: auto;
+  transition: transform 0.2s;
+}
+.stepItem.opened h3 svg {
+  transform: rotate(180deg);
+}
+.stepItem > div {
+  padding: 0 18px 19px 49px;
+}
+.stepItem p {
+  line-height: 1.5;
+  font-size: 16px;
+  max-width: 48ch;
+  margin: -5px 0 12px;
+}
+.stepItem .textBtn,
+.firstJobs .textBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.firstJobs {
+  border-top: 1px solid #dce6f2;
+  padding-block: 43px;
+}
+.filterPills {
+  margin: 23px 0;
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.filterPills button {
+  padding: 9px 18px;
+  font-size: 15px;
+  min-height: 42px;
+  font-weight: 560;
+  border: 1px solid #d0dff2;
+  border-radius: 26px;
+  color: #374d70;
+}
+.filterPills button:hover {
+  border-color: #3b77ee;
+}
+.filterPills button[aria-pressed='true'] {
+  color: white;
+  background: #1455de;
+  border-color: #1455de;
+}
+.openingRows {
+  margin: 0 0 16px;
+  border-top: 1px solid #e0e8f3;
+}
+.openingRows > p {
+  margin-top: 22px;
+}
+.openingRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(140px, 24%) auto;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 0;
+  border-bottom: 1px solid #e0e8f3;
+}
+.openingRow h3 {
+  font-size: 19px;
+  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+}
+.openingRow h3 button {
+  font-weight: 620;
+  letter-spacing: -0.02em;
+}
+.openingRow h3 button:hover {
+  color: var(--blue);
+}
+.openingRow span {
+  font-size: 15px;
+  color: var(--dim);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.openingRow .external {
+  color: #456081;
+  font-size: 15px;
+  font-weight: 500;
+}
+.openingRow .textBtn {
+  justify-self: end;
+  min-height: 40px;
+}
+.bne {
+  padding: 27px 30px;
+  border-radius: 19px;
+  background: #ebf4ff;
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.bne > svg {
+  color: var(--blue);
+}
+.bne h2 {
+  font-size: 23px;
+  letter-spacing: -0.03em;
+  margin-bottom: 7px;
+}
+.bne p {
+  font-size: 16px;
+  line-height: 1.5;
+  max-width: 76ch;
+}
+.bne .btn {
+  flex: none;
+  margin-left: auto;
+}
+@media (min-width: 1031px) and (max-width: 1210px) {
+  .bar {
+    gap: 10px;
+  }
+  .bar .actions {
+    gap: 10px;
+  }
+  .bar nav,
+  .bar:lang(es) nav {
+    gap: 15px;
+  }
+  .bar nav > a,
+  .bar .drop > button {
+    font-size: 14px;
+  }
+  .bar .brand {
+    font-size: 20px;
+  }
+  .bar .btn.top {
+    font-size: 14px;
+    padding-inline: 12px;
+  }
+}
+@media (min-width: 941px) and (max-width: 1190px) {
+  .guideJump {
+    right: 9%;
+    bottom: 11%;
+  }
+}
+@media (min-width: 701px) and (max-width: 940px) {
+  .guideJump {
+    position: relative;
+    align-self: flex-end;
+    height: 36px;
+    z-index: 2;
+    right: 11%;
+    bottom: auto;
+    margin: 24px 0 -60px;
+    font-size: 13px;
+    min-height: 36px;
+    padding: 4px 13px 4px 6px;
+  }
+  .youthGuide {
+    gap: 28px;
+    grid-template-columns: 1.2fr 1fr;
+  }
+  .stepItem > div {
+    padding-left: 0;
+  }
+  .guideImage span {
+    left: 8px;
+    bottom: 10px;
+    font-size: 12px;
+  }
+  .bne {
+    flex-wrap: wrap;
+  }
+  .bne > svg {
+    display: none;
+  }
+  .bne .btn {
+    margin: 0;
+  }
+}
+@media (max-width: 700px) {
+  .guideJump {
+    position: static;
+    margin: -12px auto 7px;
+    z-index: 1;
+    font-size: 13px;
+    min-height: 36px;
+    padding: 4px 12px 4px 6px;
+  }
+  .guideJump svg {
+    width: 25px;
+    height: 25px;
+  }
+  .lead h1 {
+    margin: 14px 0;
+  }
+  .lead p {
+    max-width: 370px;
+  }
+  .island {
+    margin-bottom: 4px;
+  }
+  .guideImage {
+    aspect-ratio: 1.65;
+    min-height: 0;
+    max-height: 300px;
+    border-radius: 17px;
+  }
+  .guideImage span {
+    font-size: 12px;
+    left: 10px;
+    bottom: 10px;
+    padding: 6px 10px 6px 6px;
+  }
+  .youthGuide {
+    grid-template-columns: 1fr;
+    gap: 25px;
+    padding-block: 34px;
+  }
+  .stepItem h3 button {
+    gap: 11px;
+    padding: 15px 0;
+  }
+  .stepItem > div {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .stepItem p {
+    font-size: 15px;
+  }
+  .firstJobs {
+    padding-block: 31px;
+  }
+  .firstJobs .between {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .filterPills {
+    gap: 6px;
+    margin: 18px 0;
+  }
+  .filterPills button {
+    font-size: 13px;
+    padding: 6px 11px;
+  }
+  .openingRow {
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    gap: 7px 13px;
+    padding: 17px 0;
+  }
+  .openingRow h3 {
+    font-size: 17px;
+  }
+  .openingRow .external,
+  .openingRow span {
+    font-size: 14px;
+  }
+  .openingRow .textBtn {
+    display: none;
+  }
+  .openingRow span {
+    grid-column: 2;
+  }
+  .openingRow .monogram {
+    width: 38px;
+    height: 38px;
+    font-size: 14px;
+  }
+  .bne {
+    display: block;
+    padding: 22px;
+  }
+  .bne h2 {
+    margin-top: 10px;
+  }
+  .bne p {
+    font-size: 15px;
+  }
+  .bne .btn {
+    margin: 17px 0 0;
+  }
+  .bar .actions {
+    gap: 5px;
+  }
+  .languageSwitch span {
+    width: 35px;
+  }
+  .languageSwitch:before {
+    width: 35px;
+  }
+  .languageSwitch:lang(en):before {
+    transform: translateX(100%);
+  }
+}
+@media (max-width: 370px) {
+  .searchModes button {
+    font-size: 13px;
+    padding: 5px 7px;
+    gap: 5px;
+  }
+  .popular button {
+    padding-inline: 6px;
+    font-size: 11px;
+  }
+  .popular {
+    gap: 4px;
+  }
+  .bar .brand {
+    font-size: 16px;
+  }
+  .bar .brand img {
+    width: 27px;
+    height: 27px;
+    margin-right: 5px;
+  }
+  .bar .actions {
+    gap: 1px;
+  }
+  .bar .hamb {
+    width: 35px;
+  }
+  .filterPills button {
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .languageSwitch:before,
+  .stepItem h3 svg,
+  .guideJump svg {
+    transition: none;
+  }
+}
+
+.guideShare {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 620;
+  color: #113b82;
+  min-height: 40px;
+  box-shadow: 0 2px 10px #14254d22;
+  padding: 6px 13px;
+  border-radius: 22px;
+  background: white;
+}
+.guideShare svg {
+  padding: 0;
+  background: none;
+  color: inherit;
+  stroke-width: 2;
+  width: 16px;
+  height: 16px;
+}
+.guideShare:hover {
+  background: #edf4ff;
+}
+.guideImage .shareFallback {
+  position: absolute;
+  top: 61px;
+  right: 15px;
+  width: calc(100% - 30px);
+}
+@media (max-width: 700px) {
+  .guideShare {
+    top: 9px;
+    right: 9px;
+    min-height: 34px;
+    font-size: 12px;
+  }
+}
