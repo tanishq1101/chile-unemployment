@@ -1,88 +1,70 @@
 {
   "release": {
-    "bulletinNumber": 337,
-    "published": "2026-11-27",
-    "period": "Aug–Oct 2026|Ago–Oct 2026",
-    "bulletinUrl": "https://www.ine.gob.cl/docs/default-source/ocupacion-y-desocupacion/boletines/2026/nacional/ene-nacional-337.pdf",
+    "bulletinNumber": 338,
+    "bulletinUrl": "https://www.ine.gob.cl/sala-de-prensa/prensa/general/noticia/2026/12/30/la-tasa-de-desocupaci%C3%B3n-nacional-fue-9-7-en-el-trimestre-septiembre-noviembre-de-2026",
+    "published": "2026-12-30",
+    "period": "Sep–Nov 2026|Sep–Nov 2026",
     "national": {
-      "unemploymentRate": 10,
-      "unemploymentChangePp": 1.6,
-      "unemployed": 1036291,
-      "unemployedChangePercent": 19.7,
-      "informalEmploymentRate": 27,
-      "informalEmploymentChangePp": 0.8,
-      "participationRate": 62.2,
-      "participationChangePp": 0.3,
-      "employmentRate": 56,
-      "employmentChangePp": -0.7,
-      "seasonallyAdjustedUnemploymentRate": 9.9
+      "unemploymentRate": 9.7,
+      "unemploymentChangePp": 1.3,
+      "unemployed": 1008360,
+      "unemployedChangePercent": 16.6,
+      "informalEmploymentRate": 22.6,
+      "informalEmploymentChangePp": 0.4,
+      "participationRate": 62.4,
+      "participationChangePp": 0.5,
+      "employmentRate": 56.4
     }
   },
   "regional": {
-    "noteNumber": 55,
-    "noteUrl": "https://www.ine.gob.cl/docs/default-source/ocupacion-y-desocupacion/cuadros-estadisticos/notas-estadisticas/2026/nota-estadistica-55.pdf",
+    "noteNumber": 56,
+    "noteUrl": "https://www.ine.gob.cl/docs/default-source/ocupacion-y-desocupacion/cuadros-estadisticos/notas-estadisticas/2026/nota-estadistica-56.pdf",
     "periods": [
-      "Aug–Oct 2025|Ago–Oct 2025",
-      "Aug–Oct 2026|Ago–Oct 2026"
+      "Sep–Nov 2025|Sep–Nov 2025",
+      "Sep–Nov 2026|Sep–Nov 2026"
     ],
     "rates": [
       [
         6.9,
-        8.2,
-        7.4,
-        9,
-        7.9,
-        8.2,
-        8.6,
-        8.9,
-        7.6,
-        9.9,
-        10,
-        9.2,
-        8.4,
+        9.1,
         6.6,
-        3.9,
-        6.1
+        9.1,
+        7.5,
+        8.0,
+        8.9,
+        7.9,
+        7.7,
+        9.2,
+        9.9,
+        8.3,
+        7.9,
+        6.8,
+        3.7,
+        6.4
       ],
       [
-        6.7,
-        8.2,
-        7,
-        9.1,
-        9,
+        6.6,
+        8.6,
+        7.3,
+        8.7,
+        8.1,
+        10.2,
+        10.0,
+        10.4,
+        10.2,
+        10.2,
+        10.8,
+        10.1,
         9.8,
-        10.5,
-        11.3,
-        10.9,
-        11.6,
-        10.6,
-        9.4,
-        9.9,
-        7.8,
-        4.5,
-        6.8
+        7.7,
+        4.1,
+        6.4
       ]
     ]
   },
   "trend": {
-    "firstEndMonth": "2025-10",
-    "women": [
-      8.8,
-      8.8,
-      8.5,
-      8.7,
-      9,
-      10,
-      10.5,
-      10.5,
-      10.4,
-      10.3,
-      10.3,
-      10.5,
-      10.7
-    ],
+    "firstEndMonth": "2025-11",
     "national": [
-      8.4,
       8.4,
       8,
       8.3,
@@ -94,10 +76,25 @@
       9.5,
       9.6,
       9.8,
-      10
+      10,
+      9.7
+    ],
+    "women": [
+      8.8,
+      8.5,
+      8.7,
+      9,
+      10,
+      10.5,
+      10.5,
+      10.4,
+      10.3,
+      10.3,
+      10.5,
+      10.7,
+      10.2
     ],
     "men": [
-      8.2,
       8.1,
       7.7,
       8,
@@ -109,8 +106,9 @@
       8.9,
       9.1,
       9.3,
-      9.4
+      9.4,
+      9.2
     ]
   },
-  "verifiedNoteSha256": "f6f4fe2ab230e7415516b0e8fca2b23bd69dbff97364ca16834605791fc87fa4"
+  "verifiedNoteSha256": "d0d509002ebe4444fa3b400ca745460ad5bdc6a4a811c410070e79382020b1c4"
 }
